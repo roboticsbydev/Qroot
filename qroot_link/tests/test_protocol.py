@@ -3,10 +3,10 @@ import math
 import time
 
 import pytest
-from jero_link.protocol import MAGIC, load_key
-from jero_link.receiver import BUTTON_HOLD_S
+from qroot_link.protocol import MAGIC, load_key
+from qroot_link.receiver import BUTTON_HOLD_S
 
-from jero_link import BUTTONS, Command, JeroClient, ProtocolError, Receiver, UdpReceiver, decode, encode
+from qroot_link import BUTTONS, Command, ProtocolError, QrootClient, Receiver, UdpReceiver, decode, encode
 
 KEY = bytes.fromhex("11" * 32)
 ZERO = Command()
@@ -134,7 +134,7 @@ def test_receiver_estop_callback():
 def test_client_to_udp_receiver_loopback():
     rx = UdpReceiver(bind="127.0.0.1", port=0, key=KEY)
     try:
-        with JeroClient("127.0.0.1", rx.port, key=KEY, rate_hz=50) as duck:
+        with QrootClient("127.0.0.1", rx.port, key=KEY, rate_hz=50) as duck:
             duck.drive(vx=0.08, wz=-0.3)
             duck.press("B")
             deadline = time.time() + 2
@@ -158,7 +158,7 @@ def test_client_estop_reaches_receiver():
     hits = []
     rx = UdpReceiver(bind="127.0.0.1", port=0, key=KEY, on_estop=lambda: hits.append(1))
     try:
-        client = JeroClient("127.0.0.1", rx.port, key=KEY)
+        client = QrootClient("127.0.0.1", rx.port, key=KEY)
         client.drive(vx=0.1)
         client.estop()
         for _ in range(3):
@@ -173,9 +173,9 @@ def test_client_estop_reaches_receiver():
 
 def test_client_rejects_bad_config():
     with pytest.raises(ValueError):
-        JeroClient("127.0.0.1", rate_hz=1, ttl_ms=500)
+        QrootClient("127.0.0.1", rate_hz=1, ttl_ms=500)
     with pytest.raises(ValueError):
-        JeroClient("127.0.0.1").press("Z")
+        QrootClient("127.0.0.1").press("Z")
 
 
 def test_load_key(tmp_path):

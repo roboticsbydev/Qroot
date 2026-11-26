@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 
 from .protocol import BUTTONS, DEFAULT_PORT, MAX_DATAGRAM, Command, Message, ProtocolError, decode
 
-log = logging.getLogger("jero_link.receiver")
+log = logging.getLogger("qroot_link.receiver")
 
 # How long a button stays "pressed" after the packet that carried it.
 # Upstream Button.triggered debounces at 0.2 s, so 0.1 s gives exactly one trigger.
@@ -99,9 +99,9 @@ class UdpReceiver(Receiver):
         self.sock.settimeout(0.5)
         self.port = self.sock.getsockname()[1]
         self._running = True
-        self._thread = threading.Thread(target=self._loop, name="jero-link-rx", daemon=True)
+        self._thread = threading.Thread(target=self._loop, name="qroot-link-rx", daemon=True)
         self._thread.start()
-        log.info("jero link listening on %s:%d (%s)", bind, self.port, "signed" if self.key else "UNSIGNED")
+        log.info("qroot link listening on %s:%d (%s)", bind, self.port, "signed" if self.key else "UNSIGNED")
 
     def _loop(self):
         while self._running:

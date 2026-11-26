@@ -44,7 +44,7 @@ pio run                     # -> .pio/build/pico/firmware.uf2
 scp firmware\pico_bridge\.pio\build\pico\firmware.uf2 jero@jero.local:      # on the laptop
 ```
 ```bash
-~/Jero/tools/flash_pico.sh ~/firmware.uf2                                     # on the Pi
+~/Qroot/tools/flash_pico.sh ~/firmware.uf2                                     # on the Pi
 ```
 
 It reboots the Pico into its bootloader with a 1200 baud "touch" on `/dev/ttyACM0` (so never open
@@ -73,7 +73,7 @@ when the Pico is back (following `/dev/serial/by-id/` if it returns as another `
 ## Check it on the Pi
 
 ```bash
-python ~/Jero/tools/bus_test.py          # reads only, nothing moves
+python ~/Qroot/tools/bus_test.py          # reads only, nothing moves
 ```
 
 Pass: 0 errors and 0 panics over 300 rounds, median well under 10 ms, and a read that includes a

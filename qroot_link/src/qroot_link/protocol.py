@@ -1,4 +1,4 @@
-"""Jero link wire protocol: one UDP datagram = one command.
+"""Qroot link wire protocol: one UDP datagram = one command.
 
 Frame layout (all big-endian)::
 

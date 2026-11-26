@@ -37,4 +37,4 @@
 
 1. Drop the expression pack (camera, speaker, LEDs, antennas). Walking doesn't depend on it.
 2. Drop `follow.py` and demo with keyboard teleop from the Jetson.
-3. Drop the link entirely and demo on the Xbox pad (upstream path, zero Jero code).
+3. Drop the link entirely and demo on the Xbox pad (upstream path, zero Qroot code).

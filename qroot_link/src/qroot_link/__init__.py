@@ -1,6 +1,6 @@
-"""Jero link: tiny UDP command channel between the brain (Jetson/laptop) and the robot (Pi)."""
+"""Qroot link: tiny UDP command channel between the brain (Jetson/laptop) and the robot (Pi)."""
 
-from .client import JeroClient
+from .client import QrootClient
 from .protocol import (
     AXES,
     BUTTONS,
@@ -21,9 +21,9 @@ __all__ = [
     "DEFAULT_PORT",
     "LIMITS",
     "Command",
-    "JeroClient",
     "Message",
     "ProtocolError",
+    "QrootClient",
     "Receiver",
     "UdpReceiver",
     "decode",

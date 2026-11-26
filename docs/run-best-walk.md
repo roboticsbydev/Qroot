@@ -5,7 +5,7 @@ For the Pi Zero 2 W build: 14 Feetech servos, MPU6050-family IMU (ours: MPU9250 
 the STS3215 (7.4 V, 2S). With 12 V STS3235 servos on 3S it still walks in sim but tolerates pushes less;
 retraining for the STS3235 is the fix.
 
-Order: **watch it in sim → robot on a stand → robot on the floor → drive it through Jero.**
+Order: **watch it in sim → robot on a stand → robot on the floor → drive it through Qroot.**
 Don't skip ahead. Each step catches problems that are cheap to fix at that stage and expensive later.
 
 ---
@@ -15,7 +15,7 @@ Don't skip ahead. Each step catches problems that are cheap to fix at that stage
 From the repo on your laptop (the `.venv` already has MuJoCo and the policy runtime):
 
 ```powershell
-cd D:\Projects\personal\Jero
+cd D:\Projects\personal\Qroot
 .venv\Scripts\python.exe training\jero_sim.py --servo sts3215 view -o upstream\Open_Duck_Mini\BEST_WALK_ONNX_2.onnx
 ```
 
@@ -61,7 +61,7 @@ ssh <user>@jero.local
 ls -l ~/BEST_WALK_ONNX_2.onnx          # should exist, a few hundred KB
 ```
 
-If it's missing: `~/Jero/tools/fetch_policy.sh` (downloads the pinned file to `~`).
+If it's missing: `~/Qroot/tools/fetch_policy.sh` (downloads the pinned file to `~`).
 
 ---
 
@@ -71,7 +71,7 @@ Hang or prop the robot so **the feet can't touch anything**. You're checking tha
 right way and nothing jerks, collides or overheats.
 
 Pair the Xbox pad first (upstream `docs/INSTALL.md` §4). Then run the **upstream** script, which is the
-reference behaviour with no Jero code involved:
+reference behaviour with no Qroot code involved:
 
 ```bash
 cd ~/Open_Duck_Mini_Runtime/scripts      # venv is active from ~/.bashrc (bringup step 0)
@@ -80,10 +80,10 @@ python v2_rl_walk_mujoco.py --onnx_model_path ~/BEST_WALK_ONNX_2.onnx
 
 > The upstream scripts open the servo bus at `/dev/ttyACM0` (Waveshare adapter). With a USB-TTL
 > adapter (`/dev/ttyUSB0`) run `sudo ln -sf /dev/ttyUSB0 /dev/ttyACM0` first (lasts until reboot), or use
-> `jero_walk.py --serial-port /dev/ttyUSB0`.
+> `qroot_walk.py --serial-port /dev/ttyUSB0`.
 
-> **MPU6050 instead of BNO055?** The upstream script only knows the BNO055. Use the Jero launcher
-> for every run instead: `python ~/Jero/robot/jero_walk.py --imu mpu6050 --no-link` (same policy loop,
+> **MPU6050 instead of BNO055?** The upstream script only knows the BNO055. Use the Qroot launcher
+> for every run instead: `python ~/Qroot/robot/qroot_walk.py --imu mpu6050 --no-link` (same policy loop,
 > Xbox pad still drives it). Hold the robot still for 2 s at start while it measures the gyro bias.
 
 **Look for:**
@@ -125,16 +125,16 @@ a light nudge, and keeps going for **2+ minutes**.
 
 ---
 
-## 6. Through Jero (pad + Wi-Fi link)
+## 6. Through Qroot (pad + Wi-Fi link)
 
-Once step 5 passes, run the Jero launcher. It's the same policy loop, with the Wi-Fi command link added
+Once step 5 passes, run the Qroot launcher. It's the same policy loop, with the Wi-Fi command link added
 and the Xbox pad still taking priority:
 
 ```bash
-python ~/Jero/robot/jero_walk.py --pitch_bias <your value>      # add --imu mpu6050 if you use it
+python ~/Qroot/robot/qroot_walk.py --pitch_bias <your value>      # add --imu mpu6050 if you use it
 ```
 
-From a laptop on the same network (with `pip install -e jero_link` and the link key copied from the Pi:
+From a laptop on the same network (with `pip install -e qroot_link` and the link key copied from the Pi:
 `scp <user>@jero.local:.config/jero/link.key ~/.config/jero/link.key`):
 
 ```bash
@@ -151,7 +151,7 @@ killing teleop brings it to a stop within 0.5 s; `estop.py` pauses it.
 
 ```bash
 echo 'JERO_WALK_ARGS="--pitch_bias <your value>"' | sudo tee /etc/default/jero-walk
-~/Jero/robot/setup_pi.sh --replace-autostart && sudo reboot
+~/Qroot/robot/setup_pi.sh --replace-autostart && sudo reboot
 journalctl -u jero-walk -f               # live log
 ```
 

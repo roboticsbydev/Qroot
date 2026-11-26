@@ -1,11 +1,11 @@
-"""Voice intents -> robot motion plans, and the executor that streams them over the Jero link.
+"""Voice intents -> robot motion plans, and the executor that streams them over the Qroot link.
 
 Input: jero-speech intent events (brain/speech in github.com/nameissakthi25/jero-speech):
 intents  walk turn stop dance look greet emote yes no cancel chit_chat none
 slots    direction steps duration_s angle_deg speed style target emotion
 
 Output: a Plan = timed segments of (vx, vy, wz, head pose) + lines to say, streamed by
-SkillExecutor through a JeroClient at 20 Hz. Everything stays inside the jero_link limits
+SkillExecutor through a QrootClient at 20 Hz. Everything stays inside the qroot_link limits
 (the robot clamps again). A new command replaces the running one; stop/cancel zero the command
 at once. The walk must be unpaused (Cross on the pad) for any of it to move the robot.
 
@@ -21,7 +21,7 @@ import threading
 import time
 from dataclasses import dataclass, field
 
-log = logging.getLogger("jero.skills")
+log = logging.getLogger("qroot.skills")
 
 SPEED = {"slow": 0.07, "normal": 0.10, "fast": 0.15}  # m/s forward/back (limit 0.15)
 SIDESTEP = 0.12  # m/s (limit 0.2)
@@ -115,7 +115,7 @@ def plan_for(intent: str, slots: dict | None = None) -> Plan | None:
         for _ in range(2):
             nod.append(Segment(0.35, head=_head(head_pitch=-0.25 * HEAD_UP)))
             nod.append(Segment(0.35, head=_head()))
-        return Plan(intent, tuple(nod), say="Hi, I'm Jero!" if intent == "greet" else None)
+        return Plan(intent, tuple(nod), say="Hi, I'm Qroot!" if intent == "greet" else None)
 
     if intent == "no":
         shake = []
@@ -134,13 +134,13 @@ def plan_for(intent: str, slots: dict | None = None) -> Plan | None:
         return Plan("happy", tuple(wiggle), say="Yay!")
 
     if intent == "chit_chat":
-        return Plan("chat", (), say="I'm Jero. Nice to meet you!")
+        return Plan("chat", (), say="I'm Qroot. Nice to meet you!")
 
     return None  # "none" / unknown: the speech service already handles unclear input
 
 
 class SkillExecutor:
-    """Streams the active Plan to a JeroClient at ``rate_hz``; stop() zeroes it immediately."""
+    """Streams the active Plan to a QrootClient at ``rate_hz``; stop() zeroes it immediately."""
 
     def __init__(self, client, say=None, rate_hz: float = 20.0, clock=time.monotonic):
         self.client = client
@@ -208,7 +208,7 @@ class SkillExecutor:
 
     def start(self) -> SkillExecutor:
         self._running = True
-        self._thread = threading.Thread(target=self._loop, name="jero-skills", daemon=True)
+        self._thread = threading.Thread(target=self._loop, name="qroot-skills", daemon=True)
         self._thread.start()
         return self
 

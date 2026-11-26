@@ -2,7 +2,7 @@
 
 The STLs are in [`upstream/Open_Duck_Mini/print/`](https://github.com/apirrone/Open_Duck_Mini/tree/b23317a485b3cec7d8417f352478778b3475173c/print). Settings come from the upstream
 [print guide](https://github.com/apirrone/Open_Duck_Mini/blob/b23317a485b3cec7d8417f352478778b3475173c/docs/print_guide.md): **PLA, 15% infill**, except `foot_bottom_tpu`
-(**TPU 95A, 40% infill**). Community variants in `print/mods/` are not used for Jero v1.
+(**TPU 95A, 40% infill**). Community variants in `print/mods/` are not used for Qroot v1.
 
 Priority order: **A** = legs/hips/trunk (needed first for assembly), **B** = neck/head/body,
 **C** = expression pack only (skip if we're behind).

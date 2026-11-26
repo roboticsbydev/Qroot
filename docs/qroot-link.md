@@ -1,7 +1,7 @@
-# Jero link protocol (v1)
+# Qroot link protocol (v1)
 
 Commands go from the brain to the robot over one-way UDP, **port 5005**, one JSON command per datagram. The implementation is in
-[`jero_link/src/jero_link/protocol.py`](../jero_link/src/jero_link/protocol.py).
+[`qroot_link/src/qroot_link/protocol.py`](../qroot_link/src/qroot_link/protocol.py).
 
 ## Frame
 
@@ -31,7 +31,7 @@ Frames are at most 1024 B; a typical one is about 200 B.
 
 ## Rules for senders
 
-- Stream at 10–20 Hz even when nothing changes (`JeroClient` does this for you).
+- Stream at 10–20 Hz even when nothing changes (`QrootClient` does this for you).
 - Always sign at the venue (`~/.config/jero/link.key`, 32 random bytes as hex, identical on both ends).
 - The pad always overrides the link. Nothing in the link can un-pause or out-prioritise the pad.
 

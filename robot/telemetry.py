@@ -14,7 +14,7 @@ import socket
 import threading
 import time
 
-log = logging.getLogger("jero.telemetry")
+log = logging.getLogger("qroot.telemetry")
 DEFAULT_ADDR = ("127.0.0.1", 5006)
 
 
@@ -48,7 +48,7 @@ def start(rl, addr: tuple = DEFAULT_ADDR, rate_hz: float = 10.0) -> threading.Th
                 log.warning("telemetry: %s", exc)
             time.sleep(period)
 
-    th = threading.Thread(target=loop, name="jero-telemetry", daemon=True)
+    th = threading.Thread(target=loop, name="qroot-telemetry", daemon=True)
     th.start()
     log.info("telemetry -> udp://%s:%d at %g Hz (dashboard path card)", addr[0], addr[1], rate_hz)
     return th

@@ -1,9 +1,9 @@
 # brain/
 
-Runs on the Jetson Orin Nano Super (or any laptop) and drives Jero through the [Jero link](../docs/jero-link.md).
+Runs on the Jetson Orin Nano Super (or any laptop) and drives Qroot through the [Qroot link](../docs/qroot-link.md).
 
 ```bash
-pip install -e ../jero_link
+pip install -e ../qroot_link
 mkdir -p ~/.config/jero && scp bdxv2@jero.local:.config/jero/link.key ~/.config/jero/
 python teleop.py jero.local                      # keyboard, works over SSH
 python follow.py jero.local --camera 0 --dry-run # print commands only

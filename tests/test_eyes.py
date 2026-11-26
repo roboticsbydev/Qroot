@@ -1,4 +1,4 @@
-"""Jero's eyes: nearest-target detection, radar, head follow, and the dashboard server (fake camera)."""
+"""Qroot's eyes: nearest-target detection, radar, head follow, and the dashboard server (fake camera)."""
 
 import json
 import math

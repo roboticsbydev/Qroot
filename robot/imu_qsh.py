@@ -24,7 +24,7 @@ import time
 
 import numpy as np
 
-log = logging.getLogger("jero.imu.qsh")
+log = logging.getLogger("qroot.imu.qsh")
 TOOL = "see_workhorse"
 RATE_HZ = 200
 STALE_S = 0.2
@@ -76,7 +76,7 @@ class _Stream:
         if shutil.which("stdbuf"):
             cmd = ["stdbuf", "-oL", *cmd]
         self.proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1)
-        threading.Thread(target=self._read, args=(self.proc,), name=f"jero-imu-{self.sensor}", daemon=True).start()
+        threading.Thread(target=self._read, args=(self.proc,), name=f"qroot-imu-{self.sensor}", daemon=True).start()
 
     def _read(self, proc: subprocess.Popen) -> None:
         for line in proc.stdout:

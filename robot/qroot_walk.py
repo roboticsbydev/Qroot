@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Run the upstream Open Duck Mini v2 RL walk with Jero's controller mux.
+"""Run the upstream Open Duck Mini v2 RL walk with Qroot's controller mux.
 
 Same policy loop as upstream ``scripts/v2_rl_walk_mujoco.py``; the only change is where
-commands come from: Xbox pad (priority) + Jero link over Wi-Fi (Jetson / laptop).
+commands come from: Xbox pad (priority) + Qroot link over Wi-Fi (Jetson / laptop).
 
-    python robot/jero_walk.py                       # Xbox + link, signed with ~/.config/jero/link.key
-    python robot/jero_walk.py --no-xbox             # link only (keep a laptop ready with tools/estop)
-    python robot/jero_walk.py --imu mpu6050         # GY-521 instead of BNO055 (run tools/imu_check.py first)
-    python robot/jero_walk.py --missing-servos 30,31,32,33   # bench: head chain not wired (stand only)
-    python robot/jero_walk.py --pad ps4             # DualShock 4 (auto-detected by name otherwise)
-    python robot/jero_walk.py --board other --imu mpu6050   # RB3 Gen 2 etc. (auto-detected); see docs/rb3gen2.md
+    python robot/qroot_walk.py                       # Xbox + link, signed with ~/.config/jero/link.key
+    python robot/qroot_walk.py --no-xbox             # link only (keep a laptop ready with tools/estop)
+    python robot/qroot_walk.py --imu mpu6050         # GY-521 instead of BNO055 (run tools/imu_check.py first)
+    python robot/qroot_walk.py --missing-servos 30,31,32,33   # bench: head chain not wired (stand only)
+    python robot/qroot_walk.py --pad ps4             # DualShock 4 (auto-detected by name otherwise)
+    python robot/qroot_walk.py --board other --imu mpu6050   # RB3 Gen 2 etc. (auto-detected); see docs/rb3gen2.md
 """
 
 from __future__ import annotations
@@ -78,7 +78,7 @@ def parse_args():
         "--bus",
         choices=("jero", "rustypot"),
         default=os.environ.get("JERO_BUS", "jero"),
-        help="servo IO: jero = robot/feetech_io.py (25 ms timeout), rustypot = upstream (1 s timeout)",
+        help="servo IO: qroot = robot/feetech_io.py (25 ms timeout), rustypot = upstream (1 s timeout)",
     )
     p.add_argument(
         "--imu",
@@ -96,7 +96,7 @@ def parse_args():
         "--feet",
         choices=("auto", "none", "gpiod", "pi"),
         default=os.environ.get("JERO_FEET", "auto"),
-        help="foot switches: none (Jero has none: both read 'not touching'), gpiod, or pi (upstream "
+        help="foot switches: none (Qroot has none: both read 'not touching'), gpiod, or pi (upstream "
         "Pi GPIO 22/27); auto = ~/.config/jero/board.json, else none",
     )
     p.add_argument("--feet-chip", default=None, help="gpiod chip, e.g. /dev/gpiochip4")
@@ -109,7 +109,7 @@ def parse_args():
     p.add_argument("-c", "--control_freq", type=int, default=50)
     p.add_argument("--pitch_bias", type=float, default=0, help="deg")
     p.add_argument("--cutoff_frequency", type=float, default=None)
-    # Jero
+    # Qroot
     p.add_argument("--no-xbox", action="store_true", help="don't require a paired gamepad")
     p.add_argument("--pad", choices=("auto", "xbox", "ps4"), default="auto", help="gamepad layout (auto: by name)")
     p.add_argument("--no-link", action="store_true", help="disable the Wi-Fi command link")
@@ -137,7 +137,7 @@ def main():
         level=logging.DEBUG if args.verbose else logging.INFO,
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
-    log = logging.getLogger("jero.walk")
+    log = logging.getLogger("qroot.walk")
 
     runtime = resolve_runtime(args.runtime_dir)
     policy = resolve_policy(args.onnx_model_path)
@@ -167,7 +167,7 @@ def main():
         board_shims.install(feet, chip, lines)
         log.info("board: %s (non-Pi shims installed)", board)
     elif feet != "pi":
-        board_shims.install_feet(feet, chip, lines)  # no foot switches on Jero: skip Pi GPIO for them
+        board_shims.install_feet(feet, chip, lines)  # no foot switches on Qroot: skip Pi GPIO for them
     log.info("foot switches: %s", feet)
 
     if args.imu == "mpu6050":
@@ -186,19 +186,19 @@ def main():
 
         missing_servos.install(missing_servos.parse_ids(args.missing_servos))
 
-    from jero_controller import MuxController
+    from qroot_controller import MuxController
     from v2_rl_walk_mujoco import RLWalk
 
     link = None
     if not args.no_link:
-        from jero_link import UdpReceiver, load_key
+        from qroot_link import UdpReceiver, load_key
 
         key_path = os.path.expanduser(args.link_key)
         if args.link_key.lower() != "none" and not os.path.isfile(key_path):
             sys.exit(f"link key {key_path} missing: run robot/setup_pi.sh or tools/gen_link_key.sh")
         key = None if args.link_key.lower() == "none" else load_key(key_path)
         if key is None:
-            log.warning("Jero link is UNSIGNED: anyone on this Wi-Fi can drive the robot")
+            log.warning("Qroot link is UNSIGNED: anyone on this Wi-Fi can drive the robot")
         link = UdpReceiver(bind=args.link_bind, port=args.link_port, key=key)
 
     xbox = None

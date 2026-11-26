@@ -18,7 +18,7 @@ import gc
 import logging
 import time
 
-log = logging.getLogger("jero.bus")
+log = logging.getLogger("qroot.bus")
 
 
 class BusError(IOError):

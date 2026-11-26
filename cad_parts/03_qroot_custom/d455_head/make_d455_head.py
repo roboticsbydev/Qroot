@@ -1,7 +1,7 @@
-"""Jero D455 head, concept v2: curvy lofted shell, the D455 fully enclosed behind a perforated face plate,
+"""Qroot D455 head, concept v2: curvy lofted shell, the D455 fully enclosed behind a perforated face plate,
 and two side horns that slide down onto dovetail rails on the side walls (the antenna rods and their SG90s come out).
 
-Built in the jero assembly frame (x forward, y left, z up, mm). The outer skin is new (a smooth loft through
+Built in the qroot assembly frame (x forward, y left, z up, mm). The outer skin is new (a smooth loft through
 rounded-rectangle sections); every interface inside it is carried over unchanged from the exact B-rep the
 printed draft head was made from (cad-fit-check/Part__Feature096 head, Part__Feature103 floor): neck bearing
 seat (re-cut for 6002Z), roll-servo mount bosses, floor interlock. Lines up with
@@ -18,7 +18,7 @@ The camera sits 10 mm in front of the roll servo (front face x=116.1, 6.1 mm for
 4 mm behind the camera, so moving the camera further back means relocating that servo.
 
 Run with FreeCAD 1.1's bundled Python:
-    "C:/Program Files/FreeCAD 1.1/bin/python.exe" cad_parts/03_jero_custom/d455_head/make_d455_head.py
+    "C:/Program Files/FreeCAD 1.1/bin/python.exe" cad_parts/03_qroot_custom/d455_head/make_d455_head.py
 """
 
 import json

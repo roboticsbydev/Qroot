@@ -10,16 +10,16 @@ from dataclasses import replace
 
 from .protocol import BUTTONS, DEFAULT_PORT, Command, encode
 
-log = logging.getLogger("jero_link.client")
+log = logging.getLogger("qroot_link.client")
 
 # A press is repeated in this many consecutive frames so one lost datagram doesn't eat it.
 PRESS_REPEAT = 2
 
 
-class JeroClient:
+class QrootClient:
     """Usage::
 
-        with JeroClient("jero.local", key=load_key("link.key")) as duck:
+        with QrootClient("jero.local", key=load_key("link.key")) as duck:
             duck.drive(vx=0.1)
             ...
             duck.stop()
@@ -120,10 +120,10 @@ class JeroClient:
             self._wake.wait(self.period)
             self._wake.clear()
 
-    def start(self) -> JeroClient:
+    def start(self) -> QrootClient:
         if not self._running:
             self._running = True
-            self._thread = threading.Thread(target=self._loop, name="jero-link-tx", daemon=True)
+            self._thread = threading.Thread(target=self._loop, name="qroot-link-tx", daemon=True)
             self._thread.start()
         return self
 
@@ -137,7 +137,7 @@ class JeroClient:
                 self._thread.join(timeout=1.0)
         self.sock.close()
 
-    def __enter__(self) -> JeroClient:  # noqa: PYI034  (typing.Self needs 3.11)
+    def __enter__(self) -> QrootClient:  # noqa: PYI034  (typing.Self needs 3.11)
         return self.start()
 
     def __exit__(self, *exc) -> None:

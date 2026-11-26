@@ -1,11 +1,11 @@
-# Jero on the RB3 Gen 2: command sheets
+# Qroot on the RB3 Gen 2: command sheets
 
 Run the steps in order. Every command runs **on the RB3** (SSH in, or its own terminal) with the walk's
 Python environment active:
 
 ```bash
 source ~/.virtualenvs/open-duck-mini-runtime/bin/activate
-cd ~/Jero
+cd ~/Qroot
 ```
 
 The camera and voice steps use their own environments; their commands give the full path.

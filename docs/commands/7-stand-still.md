@@ -3,8 +3,8 @@
 The robot keeps balancing at zero speed (the policy stays on, so it can catch a nudge) while the head,
 voice and dashboard do the show.
 
-1. Start the walk: step 6 (`robot/jero.sh`, press Cross) or step 5 (without the pad).
-2. Don't touch the sticks, or press space in teleop: speed is zero, Jero steps gently in place.
+1. Start the walk: step 6 (`robot/qroot.sh`, press Cross) or step 5 (without the pad).
+2. Don't touch the sticks, or press space in teleop: speed is zero, Qroot steps gently in place.
 
 Head and expressions while standing (second terminal):
 
@@ -18,7 +18,7 @@ python brain/expressions.py curious --dry-run # sounds + printed poses, robot un
 Head follows your hand (dashboard terminal, instead of plain `eyes.py`):
 
 ```bash
-~/.virtualenvs/jero-vision/bin/python ~/Jero/brain/eyes.py --follow
+~/.virtualenvs/jero-vision/bin/python ~/Qroot/brain/eyes.py --follow
 ```
 
 **Fully still (no stepping):** press **Cross** to pause. The robot holds its last joint positions with

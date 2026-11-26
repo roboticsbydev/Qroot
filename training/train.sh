@@ -20,7 +20,7 @@ args=(--env "$ENV_NAME" --task "$TASK" --num_timesteps "$STEPS" --output_dir "$O
 [ -n "${RESTORE:-}" ] && args+=(--restore_checkpoint_path "$RESTORE")
 
 {
-  echo "jero_commit=$(git -C "$REPO" rev-parse HEAD 2>/dev/null || echo none)"
+  echo "qroot_commit=$(git -C "$REPO" rev-parse HEAD 2>/dev/null || echo none)"
   echo "playground_commit=$(git -C "$PG" rev-parse HEAD)"
   echo "task=$TASK steps=$STEPS env=$ENV_NAME started=$(date -Is)"
   nvidia-smi --query-gpu=name --format=csv,noheader

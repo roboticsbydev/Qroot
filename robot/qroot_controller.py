@@ -1,10 +1,10 @@
-"""Drop-in replacement for upstream XBoxController that merges the Xbox pad with the Jero link.
+"""Drop-in replacement for upstream XBoxController that merges the Xbox pad with the Qroot link.
 
 RLWalk only needs ``get_last_command() -> (commands[7], Buttons, left_trigger, right_trigger)``.
 
 Priority, evaluated every control tick (50 Hz):
   1. Xbox sticks outside the deadband  -> Xbox drives (a human can always take over).
-  2. Fresh Jero link command            -> link drives.
+  2. Fresh Qroot link command            -> link drives.
   3. Otherwise                          -> zero command (stand / step in place).
 Buttons and triggers from both sources are OR-ed / max-ed.
 """
@@ -17,7 +17,7 @@ import time
 import numpy as np
 from mini_bdx_runtime.buttons import Buttons
 
-log = logging.getLogger("jero.controller")
+log = logging.getLogger("qroot.controller")
 
 ZERO = [0.0] * 7
 
@@ -60,7 +60,7 @@ class MuxController:
             pressed = {k: v or pad_pressed[k] for k, v in pressed.items()}
             for k, v in pad_pressed.items():  # log each new pad button press (A = pause/resume)
                 if v and not self._pad_down.get(k):
-                    names = getattr(self.xbox, "jero_button_names", {})
+                    names = getattr(self.xbox, "qroot_button_names", {})
                     hint = f" ({names[k]})" if k in names else ""
                     log.info("pad button %s%s%s", k, hint, ": pause/resume" if k == "A" else "")
                 self._pad_down[k] = v

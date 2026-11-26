@@ -1,6 +1,6 @@
 # BOM (India-sourced)
 
-[`Jero_BOM_India.xlsx`](Jero_BOM_India.xlsx) has three tabs: **BOM** (vendors, links, stock, INR incl. GST,
+[`Qroot_BOM_India.xlsx`](Qroot_BOM_India.xlsx) has three tabs: **BOM** (vendors, links, stock, INR incl. GST,
 Ordered?/ETA columns), **Timeline** and **Option comparison**. Prices were checked on 25 Sep 2026.
 
 - Core build (P0): about ₹54k, including 2 spare servos. All-in: about ₹64.6k.

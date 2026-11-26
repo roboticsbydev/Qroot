@@ -37,6 +37,6 @@ A policy only goes on the robot after it walks in MuJoCo, and the first on-robot
 ## When we'd actually retrain
 
 - The measured part masses differ noticeably from the MJCF (see the weigh-in log in printing.md). Update
-  `upstream/.../xmls` in a Jero-owned copy, not in the submodule.
+  `upstream/.../xmls` in a Qroot-owned copy, not in the submodule.
 - We add payload (Jetson onboard, a bigger battery).
 - We want different command ranges or gaits (e.g., slower, steadier walking for crowds).

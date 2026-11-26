@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# One shot: start Jero with the PS4 pad, on the Pi Zero 2 W or the RB3 Gen 2.
-#   ~/Jero/robot/jero.sh            # extra arguments go to jero_walk.py, e.g. --no-link
+# One shot: start Qroot with the PS4 pad, on the Pi Zero 2 W or the RB3 Gen 2.
+#   ~/Qroot/robot/qroot.sh            # extra arguments go to qroot_walk.py, e.g. --no-link
 #
 # 1. waits for the pad (/dev/input/js0): press PS if it isn't connected yet;
 # 2. finds the Pico servo bridge (/dev/jero-servo, /dev/serial/by-id/*Pico*, /dev/ttyACM*) and
 #    refuses if another program holds it (it never kills anything);
 # 3. checks the IMU calibration, the link key and start_paused;
-# 4. runs robot/jero_walk.py with the arguments that walked on the Pi (+ --board other on non-Pi),
+# 4. runs robot/qroot_walk.py with the arguments that walked on the Pi (+ --board other on non-Pi),
 #    Wi-Fi link on (voice commands + tools/estop.py), output also saved under ~/jero-logs/;
 # 5. gives the walk real-time priority on the fastest core if passwordless sudo allows it
 #    (speech and the camera share the CPU on the RB3).
@@ -18,8 +18,8 @@ VENV="${VENV:-$HOME/.virtualenvs/open-duck-mini-runtime}"
 PAD_WAIT_S="${JERO_PAD_WAIT_S:-60}"
 LOG_DIR="$HOME/jero-logs"
 
-say() { printf '[jero] %s\n' "$*"; }
-die() { printf '[jero] ERROR: %s\n' "$*" >&2; exit 1; }
+say() { printf '[qroot] %s\n' "$*"; }
+die() { printf '[qroot] ERROR: %s\n' "$*" >&2; exit 1; }
 
 # -- python ---------------------------------------------------------------------------------
 PY="$VENV/bin/python"
@@ -70,7 +70,7 @@ say "pad connected"
 boost() {
   local pid=""
   for _ in $(seq 1 20); do
-    pid="$(pgrep -n -f "robot/jero_walk.py" || true)"
+    pid="$(pgrep -n -f "robot/qroot_walk.py" || true)"
     [ -n "$pid" ] && break
     sleep 0.5
   done
@@ -101,4 +101,4 @@ log="$LOG_DIR/walk-$(date +%Y%m%d-%H%M%S).log"
 say "log: $log"
 boost &
 exec > >(tee -a "$log") 2>&1
-exec "$PY" "$REPO/robot/jero_walk.py" "${board_args[@]}" --imu mpu6050 --serial-port "$port" "$@"
+exec "$PY" "$REPO/robot/qroot_walk.py" "${board_args[@]}" --imu mpu6050 --serial-port "$port" "$@"

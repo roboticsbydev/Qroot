@@ -6,7 +6,7 @@ Optical layout, openings and dots come from ../d455_optics.py (shared with the h
 Frame: the local optics frame described there (front face y=0, lens axis z=0).
 
 Run with FreeCAD 1.1's bundled Python:
-    "C:/Program Files/FreeCAD 1.1/bin/python.exe" cad_parts/03_jero_custom/d455_test_strip/make_d455_test_strip.py
+    "C:/Program Files/FreeCAD 1.1/bin/python.exe" cad_parts/03_qroot_custom/d455_test_strip/make_d455_test_strip.py
 """
 
 import math

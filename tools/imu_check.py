@@ -3,7 +3,7 @@
 
 Run on the Pi with the IMU fitted in the trunk and the robot in your hands (servos off):
 
-    python ~/Jero/tools/imu_check.py
+    python ~/Qroot/tools/imu_check.py
 
 Steps (about 1 minute):
   1. hold upright and still        -> finds robot +z (gravity) and the gyro bias
@@ -130,7 +130,7 @@ def main():
                 "accel_offset": [0.0, 0.0, 0.0],  # a new mounting invalidates the old tilt correction
             }
         )
-        print(f"saved to {m.CONFIG_PATH}. jero_walk.py --imu mpu6050 will use it.")
+        print(f"saved to {m.CONFIG_PATH}. qroot_walk.py --imu mpu6050 will use it.")
         print("next: tools/imu_tilt.py (measures the tilt correction in the standing pose)")
     sys.exit(0 if ok else 1)
 

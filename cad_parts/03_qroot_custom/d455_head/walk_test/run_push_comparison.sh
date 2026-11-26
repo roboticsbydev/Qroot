@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Pushed walk test over many push patterns, for each payload case. Appends one line per run to results.csv.
-#   bash cad_parts/03_jero_custom/d455_head/walk_test/run_push_comparison.sh [first_seed] [last_seed]
+#   bash cad_parts/03_qroot_custom/d455_head/walk_test/run_push_comparison.sh [first_seed] [last_seed]
 set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../../../.." && pwd)"

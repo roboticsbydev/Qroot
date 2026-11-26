@@ -2,7 +2,7 @@
 
 Upstream ``scripts/v2_rl_walk_mujoco.py`` imports four modules that need Adafruit Blinka's
 ``board`` (Raspberry Pi only): ``feet_contacts``, ``eyes``, ``antennas``, ``projector``
-(``raw_imu`` too, but jero_walk.py already swaps that for robot/imu_mpu6050.py).
+(``raw_imu`` too, but qroot_walk.py already swaps that for robot/imu_mpu6050.py).
 ``install()`` puts replacements under the same module names in ``sys.modules`` before that
 import, so upstream is not edited and the policy loop is unchanged.
 
@@ -24,7 +24,7 @@ import sys
 import types
 from pathlib import Path
 
-log = logging.getLogger("jero.board")
+log = logging.getLogger("qroot.board")
 CONFIG_PATH = Path.home() / ".config" / "jero" / "board.json"
 
 
@@ -69,7 +69,7 @@ class GpiodFeetContacts:
         self.left, self.right = int(left), int(right)
         settings = gpiod.LineSettings(direction=Direction.INPUT, bias=Bias.PULL_UP)
         self.request = gpiod.request_lines(
-            chip, consumer="jero-feet", config={(self.left, self.right): settings}
+            chip, consumer="qroot-feet", config={(self.left, self.right): settings}
         )
         self._inactive = Value.INACTIVE
 
@@ -115,7 +115,7 @@ def make_feet(backend: str, chip: str | None = None, lines: tuple[int, int] | No
 
 
 def install_feet(feet: str = "none", chip: str | None = None, lines: tuple[int, int] | None = None) -> None:
-    """Replace only upstream's feet_contacts (used on the Pi too: Jero has no foot switches)."""
+    """Replace only upstream's feet_contacts (used on the Pi too: Qroot has no foot switches)."""
     sys.modules["mini_bdx_runtime.feet_contacts"] = _module(
         "mini_bdx_runtime.feet_contacts", FeetContacts=make_feet(feet, chip, lines)
     )

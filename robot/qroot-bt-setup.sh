@@ -1,5 +1,5 @@
 #!/bin/sh
-# Jero: Bluetooth powered + SSP off + connectable, so the PS4 pad reconnects by itself (PS button).
+# Qroot: Bluetooth powered + SSP off + connectable, so the PS4 pad reconnects by itself (PS button).
 #  - connectable: otherwise the Pi ignores the pad calling it after a reboot
 #  - SSP off: with Secure Simple Pairing the kernel refuses the pad's HID channel ("security
 #    block"): the pad asks for it ~10 ms before encryption is up and never retries. The existing

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Voice control: jero-speech events -> skills -> Jero link, with ElevenLabs as the voice.
+"""Voice control: jero-speech events -> skills -> Qroot link, with ElevenLabs as the voice.
 
-Runs on the RB3 Gen 2 next to the walk (robot/jero.sh keeps the Wi-Fi link on), in jero-speech's
-own Python environment, with jero_link installed into it:
+Runs on the RB3 Gen 2 next to the walk (robot/qroot.sh keeps the Wi-Fi link on), in jero-speech's
+own Python environment, with qroot_link installed into it:
 
-    ~/jero-speech/.venv/bin/pip install -e ~/Jero/jero_link
-    ~/jero-speech/.venv/bin/python ~/Jero/brain/voice.py              # mic -> robot
-    ~/jero-speech/.venv/bin/python ~/Jero/brain/voice.py --dry-run    # print skills, don't move
+    ~/jero-speech/.venv/bin/pip install -e ~/Qroot/qroot_link
+    ~/jero-speech/.venv/bin/python ~/Qroot/brain/voice.py              # mic -> robot
+    ~/jero-speech/.venv/bin/python ~/Qroot/brain/voice.py --dry-run    # print skills, don't move
 
 Run it as a script (never ``python -m brain.voice``): jero-speech's package is also called
 ``brain``, so its repo root goes first on sys.path. ElevenLabs settings: brain/tts_elevenlabs.py.
@@ -25,13 +25,13 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-sys.path.insert(1, str(HERE.parent / "jero_link" / "src"))
+sys.path.insert(1, str(HERE.parent / "qroot_link" / "src"))
 
 from show_api import Dashboard
 from skills import SkillExecutor, plan_for
 from tts_elevenlabs import ElevenLabsTTS
 
-log = logging.getLogger("jero.voice")
+log = logging.getLogger("qroot.voice")
 EL_CACHE = Path.home() / ".cache" / "jero" / "tts-elevenlabs"
 
 
@@ -98,7 +98,7 @@ def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--speech-dir", default=os.environ.get("JERO_SPEECH_DIR", str(Path.home() / "jero-speech")))
     p.add_argument("--config", default=None, help="jero-speech config.yaml (default: <speech-dir>/config.yaml)")
-    p.add_argument("--host", default="127.0.0.1", help="robot running jero_walk.py with the link on")
+    p.add_argument("--host", default="127.0.0.1", help="robot running qroot_walk.py with the link on")
     p.add_argument("--port", type=int, default=5005)
     p.add_argument("--key", default=os.path.expanduser("~/.config/jero/link.key"))
     p.add_argument("--tts", choices=("elevenlabs", "piper"), default="elevenlabs")
@@ -123,9 +123,9 @@ def main() -> int:
     if args.dry_run:
         client = PrintClient()
     else:
-        from jero_link import JeroClient, load_key
+        from qroot_link import QrootClient, load_key
 
-        client = JeroClient(args.host, port=args.port, key=load_key(args.key)).start()
+        client = QrootClient(args.host, port=args.port, key=load_key(args.key)).start()
     dashboard = Dashboard()  # the speech bubble on brain/eyes.py's page (skipped if it isn't running)
 
     def say(text: str) -> None:
@@ -133,7 +133,7 @@ def main() -> int:
         svc.say(text)
 
     executor = SkillExecutor(client, say=say).start()
-    threading.Thread(target=svc.run_mic_loop, name="jero-mic", daemon=True).start()
+    threading.Thread(target=svc.run_mic_loop, name="qroot-mic", daemon=True).start()
     log.info("listening (trigger: %s). Ctrl+C to quit", config.get("trigger", "vad"))
     try:
         for ev in svc.events():

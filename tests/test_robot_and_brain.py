@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "jero_link" / "src"))
+sys.path.insert(0, str(ROOT / "qroot_link" / "src"))
 sys.path.insert(0, str(ROOT / "robot"))
 sys.path.insert(0, str(ROOT / "brain"))
 sys.path.insert(0, str(ROOT / "upstream" / "Open_Duck_Mini_Runtime" / "mini_bdx_runtime"))
@@ -19,10 +19,10 @@ sys.path.insert(0, str(ROOT / "upstream" / "Open_Duck_Mini_Runtime" / "mini_bdx_
 pytest.importorskip("mini_bdx_runtime.buttons", reason="git submodule update --init upstream/Open_Duck_Mini_Runtime")
 
 from follow_control import FollowController, Target
-from jero_controller import MuxController
 from mini_bdx_runtime.buttons import Buttons
+from qroot_controller import MuxController
 
-from jero_link import Command, Receiver, encode
+from qroot_link import Command, Receiver, encode
 
 KEY = bytes.fromhex("33" * 32)
 

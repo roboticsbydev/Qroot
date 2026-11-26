@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Write a random 32-byte hex key for the Jero link. Same file goes on the robot and the brain.
+# Write a random 32-byte hex key for the Qroot link. Same file goes on the robot and the brain.
 #   tools/gen_link_key.sh ~/.config/jero/link.key
 set -euo pipefail
 out="${1:?usage: gen_link_key.sh <output-file>}"

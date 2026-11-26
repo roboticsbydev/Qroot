@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Move all 14 servos smoothly to a pose and hold it, then release torque on Enter.
 
-    python ~/Jero/tools/pose.py zero     # every joint at 0 rad (servo 2048): the horn-fitting pose
-    python ~/Jero/tools/pose.py init     # upstream's standing start pose (init_pos)
+    python ~/Qroot/tools/pose.py zero     # every joint at 0 rad (servo 2048): the horn-fitting pose
+    python ~/Qroot/tools/pose.py init     # upstream's standing start pose (init_pos)
 
 Robot on a stand, feet off the ground. Moves over --seconds (default 3) from wherever the joints
 are, at P gain --kp (default 16, half of the walk's 32), then holds. Enter releases torque, so
