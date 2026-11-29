@@ -1,0 +1,288 @@
+# Print inspector manifest: one entry per printable part. Read by tools/print_inspect.py.
+#   file:            STEP (preferred: exact holes) or STL, relative to cad_parts/
+#   print_copies:    the STLs you actually slice (Design/, *_print.stl): checked for staleness
+#   print_rotation:  [rx, ry, rz] deg, X then Y then Z, from the file's frame to print orientation
+#   rotation_source: 'bambu studio auto-orient' = set by --bambu-orient (Bambu's best plane); 'guessed ...'
+#                    is re-guessed on every --init-manifest; write 'confirmed' to pin your own orientation
+#   group:           parts saved in one assembly frame; checked together for collisions and gaps
+#   inserts:         optional {M3: [hole_d, insert_len]} to check against your actual inserts
+#   loads:           optional plain words for the reviewer ("neck torque through the 6002Z")
+#   skip:            true for drafts / references
+#   features:        [{at: [x,y,z], kind, note}] holes that are not fasteners (mic seat, magnet pocket)
+# groups.<name>.reference: {file: FCStd, labels: [...]} stock parts to check the group against.
+# groups.<name>.intended_contacts: [{pair: [a, b], reason}] detents / end-stops reported as INFO
+# groups.<name>.assembly: ordered [{part, insert: [dx,dy,dz] motion into place, travel mm, bench_screws}]
+#   each part is slid in along insert over travel, against the parts fitted before it
+groups:
+  d455_head:
+    reference:
+      file: 04_reference_assembly/jero_rb3_d455_lipo_design_reference.FCStd
+      labels:
+      - head_yaw_to_roll
+      - head_roll_mount
+      - head_pitch_to_yaw
+    intended_contacts:
+    - pair:
+      - head_d455
+      - head_horn_left_d455
+      reason: 'horn detent click (head_report: running gap 0.3, click excepted)'
+    - pair:
+      - head_d455
+      - head_horn_right_d455
+      reason: 'horn detent click (head_report: running gap 0.3, click excepted)'
+    assembly:
+    - part: head_base_d455
+      insert: [0, 0, 1]
+      travel: 0
+    - part: head_d455
+      insert: [0, 0, -1]
+      travel: 0
+      note: shell onto the base; order to be confirmed by the designer
+    - part: head_horn_left_d455
+      insert: [0, 0, -1]
+      travel: 30
+      note: slides down onto the dovetail rail
+    - part: head_horn_right_d455
+      insert: [0, 0, -1]
+      travel: 30
+      note: slides down onto the dovetail rail
+  curvy_trunk:
+    intended_contacts:
+    - pair:
+      - trunk_back_plate
+      - trunk_lower
+      reason: 'back-plate click: r1.4 bump in r1.55 dimple'
+    - pair:
+      - fan_holder
+      - trunk_lower
+      reason: fan holder seated on its rail end-stop
+    - pair:
+      - custom_board_tunnel
+      - trunk_upper
+      reason: tunnel slider seated on its rail end-stop
+    assembly:
+    - part: trunk_lower
+      insert: [0, 0, 1]
+      travel: 0
+      note: slid up onto the skeleton; floor screws from below
+    - part: trunk_upper
+      insert: [0, 0, -1]
+      travel: 20
+      note: lowered over the lower tabs; 4 sideways M3 into the tabs
+    - part: fan_holder
+      insert: [1, 0, 0]
+      travel: 70
+      bench_screws: true
+      note: fan zip-tied on the bench; slides in from the back
+    - part: rb3_bracket
+      insert: [1, 0, 0]
+      travel: 70
+      bench_screws: true
+      note: RB3 nutted on the bench; slides in from the back
+    - part: custom_board_tunnel
+      insert: [1, 0, 0]
+      travel: 45
+      note: board inside; slides in on its rail
+    - part: trunk_back_plate
+      insert: [0, 0, -1]
+      travel: 40
+      note: drops onto its hooks until the click engages
+parts:
+  cap_fit_test_cap:
+    file: 03_qroot_custom/curvy_leg_pod/cap_fit_test_cap.stl
+    group: curvy_leg_pod_tests
+    print_rotation: [180.0, -0.0, 0.0]
+    rotation_source: bambu studio auto-orient
+  cap_fit_test_pod:
+    file: 03_qroot_custom/curvy_leg_pod/cap_fit_test_pod.stl
+    group: curvy_leg_pod_tests
+    print_rotation: [-0.0, -0.0, 0.0]
+    rotation_source: bambu studio auto-orient
+  leg_pod_cap_left:
+    file: 03_qroot_custom/curvy_leg_pod/leg_pod_cap_left.step
+    group: curvy_leg_pod
+    print_rotation: [90, 0, 0]
+    rotation_source: matched to print copy
+    print_copies:
+    - 03_qroot_custom/curvy_leg_pod/leg_pod_cap_left_print.stl
+  leg_pod_cap_right:
+    file: 03_qroot_custom/curvy_leg_pod/leg_pod_cap_right.step
+    group: curvy_leg_pod
+    print_rotation: [-90, 0, 0]
+    rotation_source: matched to print copy
+    print_copies:
+    - 03_qroot_custom/curvy_leg_pod/leg_pod_cap_right_print.stl
+  leg_pod_left:
+    file: 03_qroot_custom/curvy_leg_pod/leg_pod_left.step
+    group: curvy_leg_pod
+    print_rotation: [90, 0, 0]
+    rotation_source: matched to print copy
+    print_copies:
+    - 03_qroot_custom/curvy_leg_pod/leg_pod_left_print.stl
+  leg_pod_right:
+    file: 03_qroot_custom/curvy_leg_pod/leg_pod_right.step
+    group: curvy_leg_pod
+    print_rotation: [-90, 0, 0]
+    rotation_source: matched to print copy
+    print_copies:
+    - 03_qroot_custom/curvy_leg_pod/leg_pod_right_print.stl
+  custom_board_tunnel:
+    file: 03_qroot_custom/curvy_trunk/custom_board_tunnel.step
+    group: curvy_trunk
+    print_rotation: [0.0, 90.0, 0.0]
+    rotation_source: bambu studio auto-orient
+    print_copies:
+    - Design/custom_board_tunnel.stl
+    printed: '2026-11-30, from an early zip: fixed geometry, adapt the trunk to it, don''t change this part'
+  fan_holder:
+    file: 03_qroot_custom/curvy_trunk/fan_holder.step
+    group: curvy_trunk
+    print_rotation: [0.0, -0.0, -0.0]
+    rotation_source: bambu studio auto-orient
+    print_copies:
+    - Design/fan_holder.stl
+    printed: '2026-11-30, from an early zip: fixed geometry, adapt the trunk to it, don''t change this part'
+  rail_fit_test_slider:
+    file: 03_qroot_custom/curvy_trunk/rail_fit_test_slider.step
+    group: curvy_trunk_tests
+    print_rotation: [90.0, 0.0, -0.0]
+    rotation_source: bambu studio auto-orient
+  rail_fit_test_wall:
+    file: 03_qroot_custom/curvy_trunk/rail_fit_test_wall.step
+    group: curvy_trunk_tests
+    print_rotation: [-90.0, -0.0, -0.0]
+    rotation_source: bambu studio auto-orient
+  rb3_bracket:
+    file: 03_qroot_custom/curvy_trunk/rb3_bracket.step
+    group: curvy_trunk
+    print_rotation: [0.0, -0.0, -0.0]
+    rotation_source: bambu studio auto-orient
+    print_copies:
+    - Design/rb3_bracket.stl
+  source_trunk_top_cad:
+    file: 03_qroot_custom/curvy_trunk/source_trunk_top_cad.stl
+    group: curvy_trunk
+    print_rotation: [0, 0, 0]
+    rotation_source: guessed
+    skip: true
+    skip_reason: 'reference/draft, not a print part (set skip: false to inspect)'
+  trunk_back_plate:
+    file: 03_qroot_custom/curvy_trunk/trunk_back_plate.step
+    group: curvy_trunk
+    print_rotation: [-180.0, -0.0, 0.0]
+    rotation_source: bambu studio auto-orient
+    print_copies:
+    - Design/trunk_back_plate.stl
+  trunk_lower:
+    file: 03_qroot_custom/curvy_trunk/trunk_lower.step
+    group: curvy_trunk
+    print_rotation: [0, 0, 0]
+    rotation_source: 'confirmed (designer: floor down, open side up)'
+    print_copies:
+    - Design/trunk_lower.stl
+    inserts:
+      M3: [4.0, 3.0]
+  trunk_upper:
+    file: 03_qroot_custom/curvy_trunk/trunk_upper.step
+    group: curvy_trunk
+    print_rotation: [-180.0, -0.07, -180.0]
+    rotation_source: bambu studio auto-orient
+    print_copies:
+    - Design/trunk_upper.stl
+    features:
+    - at: [47, 24, 70]
+      kind: microphone seat
+      note: 6 mm electret capsule, push fit; not an insert
+  d455_cradle_draft:
+    file: 03_qroot_custom/d455_cradle_draft.stl
+    group: misc
+    print_rotation: [0, 0, 0]
+    rotation_source: guessed
+    skip: true
+    skip_reason: 'reference/draft, not a print part (set skip: false to inspect)'
+  head_base_d455:
+    file: 03_qroot_custom/d455_head/head_base_d455.step
+    group: d455_head
+    print_rotation: [0.0, 0.0, -0.0]
+    rotation_source: bambu studio auto-orient
+  head_d455:
+    file: 03_qroot_custom/d455_head/head_d455.step
+    group: d455_head
+    print_rotation: [-45.0, -90.0, 0.0]
+    rotation_source: bambu studio auto-orient
+  head_horn_left_d455:
+    file: 03_qroot_custom/d455_head/head_horn_left_d455.step
+    group: d455_head
+    print_rotation: [-0.0, -0.0, 0.0]
+    rotation_source: bambu studio auto-orient
+  head_horn_right_d455:
+    file: 03_qroot_custom/d455_head/head_horn_right_d455.step
+    group: d455_head
+    print_rotation: [0.0, -0.0, -0.0]
+    rotation_source: bambu studio auto-orient
+  speaker_dock_test_slider:
+    file: 03_qroot_custom/d455_head/speaker_dock_test_slider.step
+    group: d455_head_tests
+    print_rotation: [180.0, 0.0, -0.0]
+    rotation_source: bambu studio auto-orient
+  d455_test_strip:
+    file: 03_qroot_custom/d455_test_strip/d455_test_strip.step
+    group: d455_test_strip_tests
+    print_rotation: [90.0, -0.0, 0.0]
+    rotation_source: bambu studio auto-orient
+  d455_test_strip_flat:
+    file: 03_qroot_custom/d455_test_strip/d455_test_strip_flat.step
+    group: d455_test_strip_tests
+    print_rotation: [90.0, 0.0, -0.0]
+    rotation_source: bambu studio auto-orient
+  head_face_draft:
+    file: 03_qroot_custom/head_face_draft.stl
+    group: misc
+    print_rotation: [0, 0, 0]
+    rotation_source: guessed
+    skip: true
+    skip_reason: 'reference/draft, not a print part (set skip: false to inspect)'
+  head_floor_draft:
+    file: 03_qroot_custom/head_floor_draft.stl
+    group: misc
+    print_rotation: [0, 0, 0]
+    rotation_source: guessed
+    skip: true
+    skip_reason: 'reference/draft, not a print part (set skip: false to inspect)'
+  1x_trunk_bottom_6002z:
+    file: 05_bearing_6002z/bambu_hip_6002z/1x_trunk_bottom_6002z.stl
+    group: bambu_hip_6002z
+    print_rotation: [-0.0, 0.0, 0.0]
+    rotation_source: bambu studio auto-orient
+  2x_roll_motor_bottom_6002z:
+    file: 05_bearing_6002z/bambu_hip_6002z/2x_roll_motor_bottom_6002z.stl
+    group: bambu_hip_6002z
+    print_rotation: [0.0, 90.0, 0.0]
+    rotation_source: bambu studio auto-orient
+  head_6002z:
+    file: 05_bearing_6002z/head_6002z.step
+    group: 05_bearing_6002z
+    print_rotation: [45.0, 90.0, 0.0]
+    rotation_source: bambu studio auto-orient
+  head_face_draft_6002z:
+    file: 05_bearing_6002z/head_face_draft_6002z.step
+    group: 05_bearing_6002z
+    print_rotation: [0, 0, 0]
+    rotation_source: guessed
+    skip: true
+    skip_reason: 'reference/draft, not a print part (set skip: false to inspect)'
+  head_yaw_to_roll_6002z:
+    file: 05_bearing_6002z/head_yaw_to_roll_6002z.step
+    group: 05_bearing_6002z
+    print_rotation: [0.0, 0.0, -135.69]
+    rotation_source: bambu studio auto-orient
+  roll_motor_bottom_6002z:
+    file: 05_bearing_6002z/roll_motor_bottom_6002z.step
+    group: 05_bearing_6002z
+    print_rotation: [0.0, 90.0, 0.0]
+    rotation_source: bambu studio auto-orient
+  trunk_bottom_6002z:
+    file: 05_bearing_6002z/trunk_bottom_6002z.step
+    group: 05_bearing_6002z
+    print_rotation: [-0.0, -0.0, 0.0]
+    rotation_source: bambu studio auto-orient
