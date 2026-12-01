@@ -10,7 +10,8 @@ gyro +/-2000 deg/s, accel +/-4 g, on-chip low-pass ~42-44 Hz, 200 Hz internal ra
 
 Mounting is handled by ``axes``: one entry per robot axis saying which sensor axis (and
 sign) it comes from, e.g. ``"x,y,z"`` (chip flat, X arrow forward) or ``"-y,x,z"``.
-Don't guess it: run ``tools/imu_check.py``, which measures it and saves it to
+Don't guess it: run ``tools/imu_rb3.py --calibrate`` (RB3 onboard IMU, ``"backend": "qsh"``) or
+``tools/imu_check.py`` (MPU6050 on I2C), which measure it and save it to
 ``~/.config/jero/imu.json`` together with the gyro bias.
 
 ``qroot_walk.py --imu mpu6050`` installs this module in place of upstream ``raw_imu``.

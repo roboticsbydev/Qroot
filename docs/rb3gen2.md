@@ -11,7 +11,7 @@ same Pico bridge, and pairs with the same PS4 pad. Only the Raspberry Pi specifi
 | Walk loop, policy, Wi-Fi link, PS4 mapping | `qroot_walk.py` | **same** |
 | Servo bus | Pico on the Pi's only USB data port | **Pico on a USB-A port**, same firmware, same `/dev/ttyACM0` (stable name `/dev/jero-servo`) |
 | Servo IO | `robot/feetech_io.py` | **same** (rustypot not needed) |
-| IMU | MPU9250 board on the Pi's I2C (3.3 V) | MPU9250 on an RB3 I2C bus **through a level shifter** (see wiring), or later the RB3's own ICM-42688 |
+| IMU | MPU9250 board on the Pi's I2C (3.3 V) | **the RB3's own ICM-42688** through Qualcomm's sensor hub (`robot/imu_qsh.py`, `"backend": "qsh"`). No IMU board, no wiring. An MPU board over I2C still works as a fallback (`tools/imu_check.py`) |
 | Foot switches | none fitted: `--feet none` is the default on both boards | same (`gpiod` available if switches are ever added) |
 | Launch | `robot/qroot.sh` | **same** `robot/qroot.sh` (detects the board) |
 | Voice | (none) | **`brain/voice.py`**: jero-speech events -> skills -> link; ElevenLabs voice, Piper offline fallback |
@@ -27,13 +27,13 @@ Pi it installs the board shims, and requires `--imu mpu6050`. Force it with `--b
 ## Wiring
 
 > **Check the RB3 Gen 2 hardware docs before connecting anything to its expansion headers.**
-> 96Boards-style low-speed connectors run their GPIO and I2C at **1.8 V**. The MPU9250 breakout
+> 96Boards-style low-speed connectors run their GPIO and I2C at **1.8 V**. A 3.3 V breakout (such as the old MPU9250 fallback)
 > has 3.3 V pull-ups on SDA/SCL: wired straight on, it would push 3.3 V into 1.8 V pins.
 
 | Signal | Connect | Notes |
 |---|---|---|
 | Servo bus | Pico USB → RB3 **USB-A** | Pico powered by USB; its GND also to the servo supply GND (star point at the battery −) |
-| IMU (MPU9250) | RB3 I2C SDA/SCL **via a bidirectional level shifter** (1.8 V ↔ 3.3 V, e.g. PCA9306/TXS0102 board), 3.3 V + GND for the IMU | find the bus with `i2cdetect -l`, check `i2cdetect -y <bus>` shows `68` |
+| IMU | nothing to wire: the RB3's onboard ICM-42688 (the board is the IMU mount: rigid, flat, square to the robot) | fallback only: an MPU board needs a 1.8 V ↔ 3.3 V level shifter on the RB3's I2C |
 | Foot switches | not fitted | the policy reads both feet as "not touching" (sim: walks, weaker push recovery; retrain with contacts zeroed after the event) |
 | RealSense | head, USB-C cable through the 4 neck/head joints with slack | ~90 g on the head; route the cable so it can't drag on the head servos |
 | Power | 3S pack → RB3 DC input (12 V) | **check the RB3's input voltage range**: a full 3S pack is 12.6 V |
@@ -58,10 +58,11 @@ rustypot and gpiod.
 python ~/Qroot/tools/bus_test.py --port /dev/jero-servo
 python ~/Qroot/tools/pose.py zero --port /dev/jero-servo      # all joints to 0, check, Enter releases
 
-# 2. IMU: new board = new mounting, so calibrate both again
-i2cdetect -l && i2cdetect -y <bus>                           # 68
-python ~/Qroot/tools/imu_check.py --bus <bus>                 # mounting + gyro bias (sets the bus too)
-python ~/Qroot/tools/imu_tilt.py --port /dev/jero-servo       # standing tilt correction
+# 2. IMU (RB3 onboard ICM-42688): new mounting, so calibrate both again
+python ~/Qroot/tools/imu_rb3.py --install                     # once: Qualcomm's sensor tool + its permission
+python ~/Qroot/tools/imu_rb3.py                               # test: rate, gravity, gyro noise (keep still)
+python ~/Qroot/tools/imu_rb3.py --calibrate                   # 4 guided poses -> imu.json ("backend": "qsh")
+python ~/Qroot/tools/imu_tilt.py --port /dev/jero-servo       # standing tilt correction (after EVERY --calibrate)
 
 # 3. policy + IMU, no servos
 python ~/Qroot/tools/policy_dryrun.py --seconds 10
@@ -90,7 +91,7 @@ as "not touching", as on an unwired Pi (in sim: walks, recovers from pushes less
   recovery the most (300 g 4 cm back or 10 cm up: 1/5 vs 4/5). Mount it low and central.
   Check in sim: `training/jero_sim.py --payload-kg <kg> --payload-at <dx> <dy> <dz> gate -o ...`.
   Retraining with the real mass is the proper fix after the event.
-- **Re-run `imu_check` and `imu_tilt`** after mounting: the IMU's position and the standing pose
+- **Re-run `imu_rb3.py --calibrate` and then `imu_tilt`** after mounting (calibrating resets the tilt correction): the IMU's position and the standing pose
   can both change.
 - **Not verified on hardware yet:** this branch is tested against upstream's real modules on a
   laptop (tests/test_board_shims.py: the walk script imports and builds with no Pi GPIO library),
@@ -166,8 +167,10 @@ Head moves over the link while the walk stands at zero speed (Cross to unpause f
 with aplay; without a working sound card the expressions run silent (the RB3's card needs the
 display driver: `/etc/modprobe.d/blacklist-msm-drm.conf` blocks it on this image).
 
-## Later: the RB3's own IMU
+## The RB3's own IMU (in use)
 
-The RB3 Gen 2 has a TDK ICM-42688 on the board, read through Qualcomm's sensing hub (QSH client
-API, test with `ssc_drva_test`), not plain I2C. Using it means a small bridge into an `Imu` class like
-`robot/imu_mpu6050.py`, and the board itself becomes the IMU mount (rigid, no foam).
+The RB3 Gen 2 has a TDK ICM-42688 on the board, read through Qualcomm's sensing hub, not plain I2C.
+`robot/imu_qsh.py` streams it with Qualcomm's `see_workhorse` (package `qcom-sensors-test-apps`,
+installed by `robot/setup_rb3.sh`), and `robot/imu_mpu6050.Imu` uses it when `~/.config/jero/imu.json`
+says `"backend": "qsh"` (written by `tools/imu_rb3.py --calibrate`). The board itself is the IMU mount
+(rigid, no foam).

@@ -6,7 +6,7 @@ commands come from: Xbox pad (priority) + Qroot link over Wi-Fi (Jetson / laptop
 
     python robot/qroot_walk.py                       # Xbox + link, signed with ~/.config/jero/link.key
     python robot/qroot_walk.py --no-xbox             # link only (keep a laptop ready with tools/estop)
-    python robot/qroot_walk.py --imu mpu6050         # GY-521 instead of BNO055 (run tools/imu_check.py first)
+    python robot/qroot_walk.py --imu mpu6050         # IMU from ~/.config/jero/imu.json: RB3 onboard (tools/imu_rb3.py --calibrate) or an MPU6050/GY-521 (tools/imu_check.py)
     python robot/qroot_walk.py --missing-servos 30,31,32,33   # bench: head chain not wired (stand only)
     python robot/qroot_walk.py --pad ps4             # DualShock 4 (auto-detected by name otherwise)
     python robot/qroot_walk.py --board other --imu mpu6050   # RB3 Gen 2 etc. (auto-detected); see docs/rb3gen2.md
@@ -56,7 +56,7 @@ def install_mpu6050(log) -> None:
 
     cfg = imu_mpu6050.load_config()
     if not imu_mpu6050.CONFIG_PATH.is_file():
-        sys.exit(f"{imu_mpu6050.CONFIG_PATH} missing: run tools/imu_check.py once (measures the mounting)")
+        sys.exit(f"{imu_mpu6050.CONFIG_PATH} missing: run tools/imu_rb3.py --calibrate once (RB3 onboard IMU: mounting + gyro bias)")
     imu_mpu6050.parse_axes(cfg["axes"])  # fail early on a bad file
     if cfg.get("backend") == "iio":
         sys.exit(

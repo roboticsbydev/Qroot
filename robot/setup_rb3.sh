@@ -96,7 +96,7 @@ sudo systemctl daemon-reload
 
 step "Done. Next (docs/rb3gen2.md):"
 cat <<'EOF'
-  1. i2cdetect -l; i2cdetect -y <bus>          find the IMU (68), then: python ~/Qroot/tools/imu_check.py --bus <bus>
+  1. python ~/Qroot/tools/imu_rb3.py            onboard IMU test, then --calibrate (4 poses), then tools/imu_tilt.py
   2. python ~/Qroot/tools/bus_test.py --port /dev/jero-servo
   3. python ~/Qroot/tools/policy_dryrun.py      (policy + IMU, no servos)
   4. pair the PS4 pad (btmgmt ssp on / bluetoothctl pair, trust, connect / btmgmt ssp off)

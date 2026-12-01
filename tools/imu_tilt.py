@@ -14,8 +14,8 @@ Servos powered, robot on the floor. This tool:
     python ~/Qroot/tools/imu_tilt.py            # measure + save
     python ~/Qroot/tools/imu_tilt.py --no-save  # measure only
 
-Run tools/imu_check.py first (mounting + gyro bias); re-run this after any change to the IMU
-mounting or the joint offsets.
+Run tools/imu_rb3.py --calibrate first (mounting + gyro bias). Re-run this after every IMU calibration (it resets
+accel_offset to zero), any change to the IMU mounting, or the joint offsets.
 """
 
 from __future__ import annotations
@@ -69,7 +69,7 @@ def main() -> int:
 
     cfg = m.load_config()
     if not m.CONFIG_PATH.is_file():
-        sys.exit(f"{m.CONFIG_PATH} missing: run tools/imu_check.py first")
+        sys.exit(f"{m.CONFIG_PATH} missing: run tools/imu_rb3.py --calibrate first")
     imu = m.Imu(50, config=dict(cfg, calibrate_seconds=0), start_thread=False)
 
     io = feetech_io.open_bus(args.port)

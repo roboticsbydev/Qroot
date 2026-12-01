@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Measure the IMU mounting (MPU6050 on I2C, or --backend qsh: RB3 Gen 2 onboard), verify signs, save it.
 
-Run on the Pi with the IMU fitted in the trunk and the robot in your hands (servos off):
+On the RB3 use tools/imu_rb3.py --calibrate (it runs this with --backend qsh); never run it bare there:
+the default backend is the I2C MPU6050 and it would overwrite imu.json. Run on the Pi with the IMU fitted in the trunk and the robot in your hands (servos off):
 
     python ~/Qroot/tools/imu_check.py
 

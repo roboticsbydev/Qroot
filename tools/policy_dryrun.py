@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Run the walking policy on the Pi without servos: live IMU in, actions out, timing measured.
+"""Run the walking policy on the robot computer without servos: live IMU in, actions out, timing measured.
 
-Proves the Pi + IMU + onnxruntime + policy chain before the servo bus exists. Builds the
+Proves the RB3 (or Pi) + IMU + onnxruntime + policy chain before the servo bus exists. Builds the
 observation exactly like upstream ``scripts/v2_rl_walk_mujoco.py`` (RLWalk.get_obs), except that
-the joints are assumed to follow the targets perfectly and both feet are on the ground.
+the joints are assumed to follow the targets perfectly. The two foot-contact inputs are [0, 0] by
+default, as the walk sends them on Qroot (no foot switches; the retrained policy expects that);
+``--feet ground`` feeds [1, 1] as an upstream robot with switches would while standing.
 
-    workon open-duck-mini-runtime
-    python ~/Qroot/tools/policy_dryrun.py                      # MPU6050/6500/9250 via ~/.config/jero/imu.json
+    source ~/.virtualenvs/open-duck-mini-runtime/bin/activate
+    python ~/Qroot/tools/policy_dryrun.py                      # the IMU in ~/.config/jero/imu.json (RB3 onboard: "qsh")
     python ~/Qroot/tools/policy_dryrun.py --imu none           # no IMU wired: robot "upright and still"
     python ~/Qroot/tools/policy_dryrun.py --vx 0.1 --seconds 30
 
@@ -53,7 +55,7 @@ def make_imu(kind: str, freq: int):
     import imu_mpu6050
 
     if not imu_mpu6050.CONFIG_PATH.is_file():
-        sys.exit(f"{imu_mpu6050.CONFIG_PATH} missing: run tools/imu_check.py first (or use --imu none)")
+        sys.exit(f"{imu_mpu6050.CONFIG_PATH} missing: run tools/imu_rb3.py --calibrate first (or use --imu none)")
     print("IMU: keep it still for 2 s (gyro bias)...")
     return imu_mpu6050.Imu(freq)
 
@@ -65,6 +67,10 @@ def main() -> int:
     p.add_argument("--seconds", type=float, default=20.0)
     p.add_argument("--vx", type=float, default=0.0, help="forward command, m/s (upstream range +/-0.15)")
     p.add_argument("--freq", type=int, default=50)
+    p.add_argument(
+        "--feet", choices=("none", "ground"), default="none",
+        help="foot-contact inputs: none = [0, 0] as on Qroot (no switches, default); ground = [1, 1]",
+    )
     args = p.parse_args()
 
     runtime = next((r for r in RUNTIMES if (r / "scripts" / "polynomial_coefficients.pkl").is_file()), None)
@@ -80,6 +86,7 @@ def main() -> int:
 
     dt = 1.0 / args.freq
     cmds = np.array([args.vx, 0, 0, 0, 0, 0, 0], dtype=float)
+    feet = [1.0, 1.0] if args.feet == "ground" else [0.0, 0.0]
     targets = INIT_POS.copy()
     prev_targets = INIT_POS.copy()
     a1 = a2 = a3 = np.zeros(len(JOINTS))
@@ -106,7 +113,7 @@ def main() -> int:
                 a2,
                 a3,
                 targets,
-                [1.0, 1.0],  # both feet on the ground
+                feet,  # [0, 0] as on the robot (no foot switches), or [1, 1] with --feet ground
                 [np.cos(ph), np.sin(ph)],
             ]
         )
