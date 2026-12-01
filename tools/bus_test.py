@@ -30,13 +30,13 @@ def main() -> int:
     p.add_argument("--ids", default=",".join(map(str, ALL_IDS)))
     p.add_argument("--rounds", type=int, default=300)
     p.add_argument(
-        "--io", choices=("jero", "rustypot"), default="jero",
-        help="qroot = robot/feetech_io.py (what the walk uses, 25 ms timeout); rustypot = upstream (1 s)",
+        "--io", choices=("qroot", "jero", "rustypot"), default="qroot",
+        help="qroot = robot/feetech_io.py (what the walk uses, 25 ms timeout; jero is the old name); rustypot = upstream (1 s)",
     )
     args = p.parse_args()
     ids = [int(x) for x in args.ids.split(",") if x]
 
-    if args.io == "jero":
+    if args.io in ("qroot", "jero"):
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "robot"))
         import feetech_io
 
@@ -83,7 +83,7 @@ def main() -> int:
         f"1. {args.rounds} rounds, {len(ids)} servos: errors {errors}, panics {panics}; "
         f"pos+vel median {med:.1f} ms, p95 {p95:.1f} ms, worst {worst:.1f} ms"
     )
-    if args.io == "jero":
+    if args.io in ("qroot", "jero"):
         # a lost USB reply is expected now and costs one 20 ms step: what matters is no long stall
         ok1 = panics == 0 and med < 10 and worst < 100 and errors <= args.rounds * 0.01
         print(f"   (qroot io: pass = no panics, worst < 100 ms, errors <= 1 %; error rate {errors / args.rounds:.2%})")
