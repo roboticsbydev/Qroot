@@ -24,6 +24,7 @@ training/train.sh                          # upstream "current win": flat_terrai
 - Monitor with `cd upstream/Open_Duck_Playground && uv run tensorboard --logdir ../../training/runs`.
 - Resume with `RESTORE=<checkpoint dir> training/train.sh`.
 - The repo doesn't document training time; record the wall-clock time of the first full run here.
+- **Qroot retrain (masses, STS3235, no foot switches): see [training_handoff.md](training_handoff.md).**
 
 ## Validate → deploy
 
