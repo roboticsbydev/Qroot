@@ -57,8 +57,9 @@ Qroot is the first robot on the stack.
 - **14 bus servos:** Feetech STS3215, on one bus.
 - **Speech:** recognition and text-to-speech on the board.
 
-The code, the Python package (`jero_link`) and the paths on the robot (`~/Jero`, `~/.config/jero`) still use the
-robot's earlier name, Jero.
+A few names on the robot keep its earlier name, Jero, so an installed robot keeps working: `~/.config/jero`
+(link key, calibration, ElevenLabs key), `~/.cache/jero`, `/dev/jero-servo`, the `jero-walk` and
+`jero-bt-connectable` services, and the `JERO_*` environment variables.
 
 ## Every model runs on the robot
 
@@ -85,7 +86,7 @@ binaries. Qualcomm is first, with more chipsets planned. It has a desktop app an
 
 ## Inside one 20 ms tick
 
-The walk loop is one process on the fastest core at real-time priority (`robot/jero_walk.py`). Measured on the
+The walk loop is one process on the fastest core at real-time priority (`robot/qroot_walk.py`). Measured on the
 RB3 Gen 2: 3.8 ms servo bus read and 0.75 ms compute in a 20 ms budget, with no missed ticks.
 
 <p align="center">
@@ -104,7 +105,7 @@ Nothing that can block goes inside the loop:
 
 ## ROS 2 is where the parts swap
 
-**Status: designed, the bridge is not built yet.** Today the robot is driven by a gamepad or by `jero_link`
+**Status: designed, the bridge is not built yet.** Today the robot is driven by a gamepad or by `qroot_link`
 (signed UDP).
 
 The 20 ms policy loop stays outside the ROS 2 graph: read, policy, write, in one process on one core, with no DDS
@@ -161,14 +162,14 @@ The steps in order are in [docs/commands/](docs/commands/README.md):
 Setup and bring-up details are in [docs/rb3gen2.md](docs/rb3gen2.md).
 
 ```bash
-git clone https://github.com/roboticsbydev/Qroot ~/Jero
-~/Jero/robot/setup_rb3.sh            # packages, Python env, runtime, policy, link key, Bluetooth, udev
-~/Jero/robot/setup_vision.sh         # RealSense + OpenCV
-~/Jero/tools/rb3_dryrun.sh           # whole-robot check, nothing moves
-~/Jero/robot/jero.sh                 # walk with the PS4 pad (Cross starts/pauses)
+git clone https://github.com/roboticsbydev/Qroot ~/Qroot
+~/Qroot/robot/setup_rb3.sh            # packages, Python env, runtime, policy, link key, Bluetooth, udev
+~/Qroot/robot/setup_vision.sh         # RealSense + OpenCV
+~/Qroot/tools/rb3_dryrun.sh           # whole-robot check, nothing moves
+~/Qroot/robot/qroot.sh                 # walk with the PS4 pad (Cross starts/pauses)
 ```
 
-**E-stop from a terminal on the robot:** `python ~/Jero/tools/estop.py 127.0.0.1`
+**E-stop from a terminal on the robot:** `python ~/Qroot/tools/estop.py 127.0.0.1`
 
 ## Repo layout
 
@@ -176,7 +177,7 @@ git clone https://github.com/roboticsbydev/Qroot ~/Jero
 docs/          RB3 bring-up, command sheets, BOM, printing, wiring, training, link spec, demo day
 robot/         walk loop (policy + controller mux), servo IO, IMU drivers, setup scripts
 brain/         dashboard (eyes), show controller, voice, expressions, teleop, follow-me
-jero_link/     pip package: UDP + HMAC command protocol, client and receiver
+qroot_link/     pip package: UDP + HMAC command protocol, client and receiver
 training/      GPU server: set up, train, watch in MuJoCo, deploy a policy
 tools/         pose, bus and IMU tests, dry run, e-stop, pad test, servo configuration
 cad_parts/     printable parts for the new design: D455 head, leg pods, trunk top, 6002Z bearing parts
@@ -189,7 +190,7 @@ tests/         hardware-free tests
 **Laptop**
 ```bash
 git clone --recurse-submodules --shallow-submodules https://github.com/roboticsbydev/Qroot && cd Qroot
-pip install -e jero_link[test] numpy && make test
+pip install -e qroot_link[test] numpy && make test
 ```
 
 **GPU server (training)**

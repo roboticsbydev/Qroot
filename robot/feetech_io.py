@@ -24,7 +24,7 @@ import struct
 import sys
 import time
 
-log = logging.getLogger("jero.feetech")
+log = logging.getLogger("qroot.feetech")
 
 BROADCAST = 0xFE
 INST_READ, INST_WRITE, INST_SYNC_READ, INST_SYNC_WRITE = 0x02, 0x03, 0x82, 0x83

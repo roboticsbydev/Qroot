@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Drive the dashboard (brain/eyes.py) from the robot: speech bubble, captions, mode, photos.
 
-    python ~/Jero/brain/show_api.py say "Hello everyone! Jero, I am."
-    python ~/Jero/brain/show_api.py caption "DANCE MODE" --seconds 6 --style party
-    python ~/Jero/brain/show_api.py mode dancing
-    python ~/Jero/brain/show_api.py photo --countdown 3
+    python ~/Qroot/brain/show_api.py say "Hello everyone! Qroot, I am."
+    python ~/Qroot/brain/show_api.py caption "DANCE MODE" --seconds 6 --style party
+    python ~/Qroot/brain/show_api.py mode dancing
+    python ~/Qroot/brain/show_api.py photo --countdown 3
 
 From Python: ``from show_api import Dashboard; Dashboard().say("Hi!")``. Every call is best effort:
 if the dashboard isn't running it logs once and returns None, so the show never stops for it.
@@ -19,7 +19,7 @@ import logging
 import sys
 import urllib.request
 
-log = logging.getLogger("jero.show_api")
+log = logging.getLogger("qroot.show_api")
 STYLES = ("info", "warn", "party", "system")
 
 

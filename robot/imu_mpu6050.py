@@ -13,7 +13,7 @@ sign) it comes from, e.g. ``"x,y,z"`` (chip flat, X arrow forward) or ``"-y,x,z"
 Don't guess it: run ``tools/imu_check.py``, which measures it and saves it to
 ``~/.config/jero/imu.json`` together with the gyro bias.
 
-``jero_walk.py --imu mpu6050`` installs this module in place of upstream ``raw_imu``.
+``qroot_walk.py --imu mpu6050`` installs this module in place of upstream ``raw_imu``.
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ from queue import Empty, Full, Queue
 
 import numpy as np
 
-log = logging.getLogger("jero.imu")
+log = logging.getLogger("qroot.imu")
 
 CONFIG_PATH = Path.home() / ".config" / "jero" / "imu.json"
 
@@ -56,7 +56,7 @@ GYRO_LSB_PER_DPS = 16.4  # FS_SEL=3, +/-2000 deg/s
 ACCEL_LSB_PER_G = 8192.0  # AFS_SEL=1, +/-4 g
 G = 9.80665
 
-# Defaults that jero_walk.py / imu_check.py may override before Imu() is constructed.
+# Defaults that qroot_walk.py / imu_check.py may override before Imu() is constructed.
 DEFAULTS = {"bus": 1, "address": 0x68, "axes": "x,y,z", "gyro_bias": None, "calibrate_seconds": 2.0}
 # Policy-frame accel correction (robot frame, m/s^2), subtracted from every reading. Measured by
 # tools/imu_tilt.py: real reading in the standing start pose minus what the sim's IMU reads there.

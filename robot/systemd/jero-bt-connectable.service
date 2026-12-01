@@ -1,6 +1,6 @@
-# Installed by robot/setup_pi.sh. Runs robot/jero-bt-setup.sh at every boot.
+# Installed by robot/setup_pi.sh. Runs robot/qroot-bt-setup.sh at every boot.
 [Unit]
-Description=Jero: Bluetooth on, SSP off, connectable (PS4 pad reconnect)
+Description=Qroot: Bluetooth on, SSP off, connectable (PS4 pad reconnect)
 After=bluetooth.service
 Wants=bluetooth.service
 

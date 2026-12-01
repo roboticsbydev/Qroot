@@ -1,4 +1,4 @@
-# cad_parts — all Jero CAD in one place (working copy)
+# cad_parts — all Qroot CAD in one place (working copy)
 
 These are **copies**. The originals are still in `upstream/Open_Duck_Mini/print/` (git submodule)
 and `cad/rb3_realsense/`, because scripts read from there. Edit the files here. Once the repo is
@@ -8,14 +8,35 @@ restructured, this folder becomes the single source.
 |---|---|---|
 | `01_printed_parts_upstream/` | All 36 Open Duck Mini v2 printed parts | STL (mesh) |
 | `02_mods_upstream/` | Community mods (Justin's head, Jaime's mods/stand) | STL / STEP |
-| `03_jero_custom/` | Jero's own parts: RB3 trunk top, D455 head drafts, underbody, LiPo fit | FCStd / STEP / STL |
-| `04_reference_assembly/` | Full Jero RB3 + D455 + LiPo design reference (FreeCAD) | FCStd |
+| `03_qroot_custom/` | Qroot's own parts: RB3 trunk top, D455 head drafts, underbody, LiPo fit | FCStd / STEP / STL |
+| `04_reference_assembly/` | Full Qroot RB3 + D455 + LiPo design reference (FreeCAD) | FCStd |
 | `05_bearing_6002z/` | **Print these** instead of the matching `01_` parts: re-cut for 6002Z bearings | STL + STEP |
 
-**In the git repo:** only `03_jero_custom/` and `05_bearing_6002z/`, without four files over 20 MB
-(`head_6002z.step`, `head_face_draft_6002z.step`, `jero_internal_rb3.FCStd`, `underbody_core_proposal.FCStd`).
-The other folders stay on the design machine, so `make_d455_head.py` needs `04_reference_assembly/` there to
-regenerate the head.
+| `Design/` | **Final, print-ready STLs only.** Slice from here. Nothing is written here while designing | STL |
+| `archive/` | Superseded designs and old drafts, moved here, never deleted (design machine only) | any |
+
+**In the git repo:** only `03_qroot_custom/` and `05_bearing_6002z/`, without the files over 20 MB
+(`head_6002z.step`, `head_face_draft_6002z.step`). `.gitignore` keeps the other folders on the design machine,
+so `make_d455_head.py` needs `04_reference_assembly/` and `cad-fit-check/` there to regenerate the head.
+
+## Design/: what to print (2026-12-01)
+
+The robot is the stock Open Duck Mini v2 body with a new trunk, head, leg tops and internal electronics parts.
+Stock files carry their print count as a prefix (`4x_` = print four). Every STL is in the assembly frame, so use
+Bambu Studio's auto-orient when slicing (`print_rotation` in `print_manifest.yaml` is the same plane).
+
+| Folder | Contents | Status |
+|---|---|---|
+| `1_body_stock/` | 15 unchanged upstream parts (feet, knee sheets, spacers, roll-to-pitch, roll_motor_top, trunk_top, neck sheets, head_pitch_to_yaw, head_roll_mount), byte-identical to `upstream/Open_Duck_Mini/print/`, plus the hip bearing parts `1x_trunk_bottom_6002z` and `2x_roll_motor_bottom_6002z` | final; hip parts printed and fitted |
+| `2_trunk/` | trunk_lower, trunk_upper, trunk_back_plate | final, printed |
+| `3_head/` | head_d455, head_base_d455, head_horn_left/right_d455 (with the speaker-dock rail; the stock speaker stand and antennas are gone), plus `1x_head_yaw_to_roll_6002z` (neck shaft into the head's 6002Z) | head shell and base printed 2026-11-27; **to print:** both horns and the neck shaft |
+| `4_leg_tops/` | empty: the leg pods are being fixed | open |
+| `5_inside_electronics/` | rb3_bracket, fan_holder, battery2_cradle, custom_board_tunnel | rb3_bracket printed 2026-12-02, fan_holder and tunnel printed; **to print:** battery2_cradle. The tunnel is replaced once the custom-board plate is designed (later) |
+
+Not in Design yet, and why:
+- `head_6002z` isn't used: the D455 head has its own 6002Z seat. The neck shaft part `1x_head_yaw_to_roll_6002z` is in `3_head/` and replaces the stock `head_yaw_to_roll`, whose Ø19.8 shaft doesn't fit a 6002Z.
+- **Stock parts the new trunk replaces:** `body_front`, `body_back`, `body_middle_bottom`, `body_middle_top`.
+- **Stock head and expression parts: not needed** (user, 2026-12-02): `head`, `head_bot_sheet`, `left/right_cache`, eyes, antenna holders, bulb, flash parts and speaker parts. The D455 head and its speaker dock replace them. `battery_pack_lid` isn't needed either: the trunk's back plate closes the battery bay.
 
 Not copied because of size or vendor origin (still in `cad/rb3_realsense/`): the 240 MB
 `onshape/*.step`, the RB3/D455 vendor models in `sources/`, and `cad-fit-check/*.brep`.
@@ -32,7 +53,7 @@ Not copied because of size or vendor origin (still in `cad/rb3_realsense/`): the
 | `roll_motor_bottom_6002z` | 2x | Shaft Ø19.9 → **Ø14.9**, 7 → 9 mm long, 0.5 mm lead-in chamfer |
 | `head_6002z` | 1x | Neck seat 2 mm deeper (Ø32.2 x 9 mm). Old lip rebuilt 2 mm further out (1.9 mm, Ø28 hole) |
 | `head_yaw_to_roll_6002z` | 1x | Shaft Ø19.8 → **Ø14.8**, 2 mm longer |
-| `head_face_draft_6002z` | (draft) | Jero's D455 head draft: it carries the same neck seat (shifted), re-cut the same way as `head` |
+| `head_face_draft_6002z` | (draft) | Qroot's D455 head draft: it carries the same neck seat (shifted), re-cut the same way as `head` |
 
 Design rules used:
 - The flange-side face of each bearing did not move. The seat grew 2 mm *away* from the flange, so
@@ -48,12 +69,12 @@ Trade-offs to know:
   These shafts carry a leg each, so print them solid (100% infill or many perimeters).
 - The hip floor lip is now 1.5 mm thick.
 
-Checked: no other bearing seats exist in `02_mods_upstream/` or `03_jero_custom/` beyond the head draft. Every part is watertight (`head_6002z` keeps 6 non-manifold edges from the upstream file, on the
+Checked: no other bearing seats exist in `02_mods_upstream/` or `03_qroot_custom/` beyond the head draft. Every part is watertight (`head_6002z` keeps 6 non-manifold edges from the upstream file, on the
 head top, away from the bearing). Profiles were re-measured, and no other part occupies the added material.
 
-`Jero_print_pack.zip` still contains the **old** 20 mm versions of these four parts.
+The old `Jero_print_pack.zip` (with the **old** 20 mm versions of these four parts) is now in `archive/old_drafts_2026-12-01/`.
 
-## D455 aperture test strip (`03_jero_custom/d455_test_strip/`)
+## D455 aperture test strip (`03_qroot_custom/d455_test_strip/`)
 
 A 2 mm front wall with one flared opening per optical element: both IR imagers, the projector and RGB. Its job
 is to prove that a head face with the camera fully inside does not block any view before the head is redesigned.

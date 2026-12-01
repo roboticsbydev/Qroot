@@ -140,13 +140,13 @@ def test_bad_axes_rejected(bad):
         m.parse_axes(bad)
 
 
-def test_jero_walk_installs_driver_in_place_of_upstream(tmp_path, monkeypatch):
-    import jero_walk
+def test_qroot_walk_installs_driver_in_place_of_upstream(tmp_path, monkeypatch):
+    import qroot_walk
 
     conf = tmp_path / "imu.json"
     conf.write_text(json.dumps({"axes": "-y,x,z", "gyro_bias": [0, 0, 0]}))
     monkeypatch.setattr(m, "CONFIG_PATH", conf)
     monkeypatch.delitem(sys.modules, "mini_bdx_runtime.raw_imu", raising=False)
-    jero_walk.install_mpu6050(logging.getLogger("test"))
+    qroot_walk.install_mpu6050(logging.getLogger("test"))
     assert sys.modules["mini_bdx_runtime.raw_imu"] is m
     monkeypatch.delitem(sys.modules, "mini_bdx_runtime.raw_imu")

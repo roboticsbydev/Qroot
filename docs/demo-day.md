@@ -12,7 +12,7 @@
 - [ ] `journalctl -u jero-walk -n 50` is clean; the pad is paired
 - [ ] `tools/estop.py jero.local` tested once, with the laptop left open on that command
 - [ ] Demo floor tested: a mat or low-pile carpet is fine, polished tile is risky
-- [ ] Barrier/tape line so the audience can't step on Jero
+- [ ] Barrier/tape line so the audience can't step on Qroot
 
 ## Run-of-show
 

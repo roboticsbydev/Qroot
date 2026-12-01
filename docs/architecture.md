@@ -11,16 +11,16 @@ Diagrams, interface contracts and decisions D8 onwards are in [`architecture/REA
 | D3 | Jetson Orin Nano Super stays **off-board** for 10 Oct | It needs 9–20 V input (the pack is 2S, 7.4 V), measures ~100×79×21 mm (won't fit the head) and would shift the CoM. Onboard is a post-event v2 project. |
 | D4 | Brain → robot over UDP at 20 Hz with a TTL | Stateless and loss-tolerant. If the brain dies, the robot drops to a zero command within `ttl_ms` (500 ms). |
 | D5 | Xbox pad always has priority over the link | A human can always take over. `A` pauses the walk. |
-| D6 | HMAC-signed frames | Event Wi-Fi is shared. Without the key, nobody else can drive Jero. |
-| D7 | Upstream pinned as submodules; nothing is forked | Upstream fixes stay easy to pull in. Jero code wraps upstream and never patches it. |
+| D6 | HMAC-signed frames | Event Wi-Fi is shared. Without the key, nobody else can drive Qroot. |
+| D7 | Upstream pinned as submodules; nothing is forked | Upstream fixes stay easy to pull in. Qroot code wraps upstream and never patches it. |
 
 ## Data flow on the robot (50 Hz)
 
 ```
-upstream RLWalk.run()                                   robot/jero_controller.py
+upstream RLWalk.run()                                   robot/qroot_controller.py
   └─ self.xbox_controller.get_last_command()  ───────►  MuxController
         returns (cmd[7], Buttons, lt, rt)                  ├─ XBoxController (upstream, optional)
-  └─ obs = [gyro, acc, cmd[7], q, dq, a(t-1..3), ...]      └─ UdpReceiver (jero_link) ◄── UDP :5005
+  └─ obs = [gyro, acc, cmd[7], q, dq, a(t-1..3), ...]      └─ UdpReceiver (qroot_link) ◄── UDP :5005
   └─ action = onnx.infer(obs)
   └─ servo targets → rustypot → /dev/ttyACM0
 ```
@@ -28,7 +28,7 @@ upstream RLWalk.run()                                   robot/jero_controller.py
 `cmd[7]` = `[vx, vy, wz, neck_pitch, head_pitch, head_yaw, head_roll]`, with limits as in upstream:
 vx ±0.15 m/s, vy ±0.2 m/s, wz ±1.0 rad/s.
 
-`jero_walk.py` builds upstream `RLWalk` with `commands=False`, then attaches `MuxController` as
+`qroot_walk.py` builds upstream `RLWalk` with `commands=False`, then attaches `MuxController` as
 `xbox_controller`. The policy loop itself is untouched.
 
 ## Failure modes

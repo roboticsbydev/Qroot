@@ -14,7 +14,7 @@ network). Prints PASS / WARN / FAIL per line, nothing moves:
 tools/rb3_dryrun.sh
 ```
 
-Stop the walk first: the bus test is skipped while `jero.sh` holds the servo port.
+Stop the walk first: the bus test is skipped while `qroot.sh` holds the servo port.
 
 | Message | Fix |
 |---|---|

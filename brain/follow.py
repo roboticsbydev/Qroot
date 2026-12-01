@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Follow-a-person behaviour for the demo: camera on the Jetson -> detector -> Jero link.
+"""Follow-a-person behaviour for the demo: camera on the Jetson -> detector -> Qroot link.
 
 The control law (``FollowController``) is plain Python and unit-tested; the detector is
 pluggable (see ``detectors.py``). Start with ``--dry-run`` to watch commands without moving.
@@ -15,7 +15,7 @@ import os
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "jero_link" / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "qroot_link" / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from follow_control import FollowController
@@ -45,10 +45,10 @@ def main():
     ctrl = FollowController()
     duck = None
     if not args.dry_run:
-        from jero_link import JeroClient, load_key
+        from qroot_link import QrootClient, load_key
 
         key = None if args.key.lower() == "none" else load_key(args.key)
-        duck = JeroClient(args.host, args.port, key=key).start()
+        duck = QrootClient(args.host, args.port, key=key).start()
 
     try:
         while True:
@@ -65,7 +65,7 @@ def main():
                 if box is not None:
                     x, y, w, h = box
                     cv2.rectangle(frame, (x, y), (x + w, y + h), (0, 255, 0), 2)
-                cv2.imshow("jero follow", frame)
+                cv2.imshow("qroot follow", frame)
                 if cv2.waitKey(1) & 0xFF == ord("q"):
                     break
     except KeyboardInterrupt:

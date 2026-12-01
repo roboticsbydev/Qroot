@@ -17,7 +17,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Iterable
 
-log = logging.getLogger("jero.missing_servos")
+log = logging.getLogger("qroot.missing_servos")
 
 
 class MissingServoIO:

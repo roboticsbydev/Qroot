@@ -23,7 +23,7 @@ import urllib.request
 import wave
 from pathlib import Path
 
-log = logging.getLogger("jero.tts.elevenlabs")
+log = logging.getLogger("qroot.tts.elevenlabs")
 
 ENV_FILE = Path.home() / ".config" / "jero" / "elevenlabs.env"
 API = "https://api.elevenlabs.io/v1/text-to-speech/{voice_id}?output_format={fmt}"

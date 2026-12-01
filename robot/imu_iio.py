@@ -3,7 +3,7 @@
 NOT the RB3 Gen 2's onboard IMU: these accel_3d/gyro_3d devices are the D455's own IMU (USB HID,
 8086:0b5c interface 5); they appear only while the camera is plugged in. The camera sits on the
 head, which the policy and head commands move, so this is NOT a body IMU for the walk
-(robot/jero_walk.py refuses it). The RB3's onboard ICM-42688 is behind Qualcomm's sensor hub (QSH
+(robot/qroot_walk.py refuses it). The RB3's onboard ICM-42688 is behind Qualcomm's sensor hub (QSH
 C++ API), not IIO. Useful for the camera's own orientation (e.g. head pitch for vision).
 
 The D455's accelerometer and gyro appear as /sys/bus/iio/devices/iio:deviceN with names accel_3d and
@@ -32,7 +32,7 @@ from pathlib import Path
 
 import numpy as np
 
-log = logging.getLogger("jero.imu.iio")
+log = logging.getLogger("qroot.imu.iio")
 IIO_ROOT = Path("/sys/bus/iio/devices")
 DEV_DIR = Path("/dev")
 RATE_HZ = 100

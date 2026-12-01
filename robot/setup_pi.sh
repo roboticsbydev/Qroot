@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Set up Jero on a Pi Zero 2 W that runs the pre-built Open Duck image (runtime v2 branch).
+# Set up Qroot on a Pi Zero 2 W that runs the pre-built Open Duck image (runtime v2 branch).
 # Idempotent: re-running only fills in what is missing. Never overwrites duck_config.json or keys.
 #
 #   ssh bdxv2@bdxv2.local
-#   git clone https://github.com/dev-ansh-r/Qroot ~/Jero     # no submodules needed: the image has the runtime
-#   ~/Jero/robot/setup_pi.sh [--replace-autostart]
+#   git clone https://github.com/dev-ansh-r/Qroot ~/Qroot     # no submodules needed: the image has the runtime
+#   ~/Qroot/robot/setup_pi.sh [--replace-autostart]
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -34,10 +34,10 @@ step "Checking runtime + venv"
 echo "runtime: $RUNTIME"
 echo "venv:    $VENV"
 
-step "Installing jero_link into the runtime venv"
-"$VENV/bin/pip" install --quiet -e "$REPO/jero_link"
+step "Installing qroot_link into the runtime venv"
+"$VENV/bin/pip" install --quiet -e "$REPO/qroot_link"
 "$VENV/bin/pip" install --quiet smbus2   # MPU6050 driver (robot/imu_mpu6050.py)
-"$VENV/bin/python" -c "import jero_link; print('jero_link', jero_link.__version__)"
+"$VENV/bin/python" -c "import qroot_link; print('qroot_link', qroot_link.__version__)"
 
 step "Link key"
 if [ -f "$KEY_FILE" ]; then
@@ -95,7 +95,7 @@ step "Bluetooth for the PS4 pad (reconnects with the PS button after a reboot)"
 # AutoEnable: adapter powered at boot. ClassicBondedOnly=false: accept the pad's HID reconnect.
 sudo sed -i 's/^#\?AutoEnable=.*/AutoEnable=true/' /etc/bluetooth/main.conf
 sudo sed -i 's/^#\?ClassicBondedOnly=.*/ClassicBondedOnly=false/' /etc/bluetooth/input.conf
-sudo install -m 755 "$REPO/robot/jero-bt-setup.sh" /usr/local/bin/jero-bt-setup
+sudo install -m 755 "$REPO/robot/qroot-bt-setup.sh" /usr/local/bin/jero-bt-setup
 sudo install -m 644 "$REPO/robot/systemd/jero-bt-connectable.service" /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now jero-bt-connectable.service
@@ -107,7 +107,7 @@ cat <<'EOF'
   [ ] passwd                                  # default is bdxv2 / ilovemyduck
   [ ] sudo nmcli connection modify Openduck wifi-sec.psk "<new strong pass>"
   [ ] delete or change the 'Duckspot' / 12345678 fallback network
-  [ ] keep the link signed (never run jero_walk with --link-key none at the venue)
+  [ ] keep the link signed (never run qroot_walk with --link-key none at the venue)
 EOF
 echo
 echo "Done."

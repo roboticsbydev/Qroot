@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Show controller: the dashboard's command buttons make Jero speak and move.
+"""Show controller: the dashboard's command buttons make Qroot speak and move.
 
 Follows the dashboard's events (brain/eyes.py, /api/events). For each button:
-  say hi        speaks the greeting, shows it in the "Jero says" card, nods
+  say hi        speaks the greeting, shows it in the "Qroot says" card, nods
   dance         "Would you like to see me dance?", a pause for the crowd, then the dance
                 ("Let's dance!" ... "Ta-da!")
-  capture       the dashboard takes the photo; Jero says "Say cheese!" and "Got it!"
+  capture       the dashboard takes the photo; Qroot says "Say cheese!" and "Got it!"
   stop          stops any motion at once
 
 Speech: ElevenLabs (~/.config/jero/elevenlabs.env), every line cached in ~/.cache/jero/show-tts so a
-line said once plays offline after; played with pw-play/aplay. Motion: over the Jero link to the walk
-(robot/jero.sh running, Cross pressed to unpause). Runs in jero-speech's environment:
+line said once plays offline after; played with pw-play/aplay. Motion: over the Qroot link to the walk
+(robot/qroot.sh running, Cross pressed to unpause). Runs in jero-speech's environment:
 
-    ~/jero-speech/.venv/bin/python ~/Jero/brain/show.py              # dashboard buttons -> robot
-    ~/jero-speech/.venv/bin/python ~/Jero/brain/show.py --dry-run    # speaks + text, motions only logged
+    ~/jero-speech/.venv/bin/python ~/Qroot/brain/show.py              # dashboard buttons -> robot
+    ~/jero-speech/.venv/bin/python ~/Qroot/brain/show.py --dry-run    # speaks + text, motions only logged
 """
 
 from __future__ import annotations
@@ -35,16 +35,16 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-sys.path.insert(1, str(HERE.parent / "jero_link" / "src"))
+sys.path.insert(1, str(HERE.parent / "qroot_link" / "src"))
 
 from show_api import Dashboard
 from skills import SkillExecutor, plan_for
 from tts_elevenlabs import ElevenLabsTTS
 
-log = logging.getLogger("jero.show")
+log = logging.getLogger("qroot.show")
 CACHE = Path.home() / ".cache" / "jero" / "show-tts"
 LINES = {
-    "hi": "Hi everyone! I'm Jero. Nice to meet you!",
+    "hi": "Hi everyone! I'm Qroot. Nice to meet you!",
     "dance_ask": "Would you like to see me dance?",
     "cheese": "Say cheese!",
     "got_it": "Got it!",
@@ -135,7 +135,7 @@ class Show:
 
     def _start(self, fn) -> None:
         self._cancel.clear()
-        self._job = threading.Thread(target=fn, name="jero-show", daemon=True)
+        self._job = threading.Thread(target=fn, name="qroot-show", daemon=True)
         self._job.start()
 
     def _wait(self, seconds: float) -> bool:
@@ -215,7 +215,7 @@ class LogClient:
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--dashboard", default="http://127.0.0.1:8080")
-    p.add_argument("--host", default="127.0.0.1", help="robot running jero_walk.py with the link on")
+    p.add_argument("--host", default="127.0.0.1", help="robot running qroot_walk.py with the link on")
     p.add_argument("--port", type=int, default=5005)
     p.add_argument("--key", default=os.path.expanduser("~/.config/jero/link.key"))
     p.add_argument("--dry-run", action="store_true", help="speak and show text, only log motions")
@@ -229,9 +229,9 @@ def main() -> int:
     if args.dry_run:
         client = LogClient()
     else:
-        from jero_link import JeroClient, load_key
+        from qroot_link import QrootClient, load_key
 
-        client = JeroClient(args.host, port=args.port, key=load_key(args.key)).start()
+        client = QrootClient(args.host, port=args.port, key=load_key(args.key)).start()
     dashboard = Dashboard(args.dashboard)
     show = Show(None, voice, dashboard)
     show.executor = SkillExecutor(client, say=show.say).start()

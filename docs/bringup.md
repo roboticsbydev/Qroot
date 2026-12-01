@@ -1,15 +1,15 @@
 # Bring-up runbook
 
 Work through the steps in order, and don't start a step until the previous one passes.
-Put Jero on a stand with its feet off the ground until step 6.
+Put Qroot on a stand with its feet off the ground until step 6.
 
 ## 0. Pi setup (bench, no servos)
 
 The pre-built Duck image the runtime README mentions (v0.2.3) is not published: the runtime's only
 release (V2 Classic) has no image attached. Install on plain Raspberry Pi OS instead. This is what
-Jero's Pi runs (verified 4 Oct 2026: Raspberry Pi OS Lite 64-bit, Debian 13 trixie, Python 3.13).
+Qroot's Pi runs (verified 4 Oct 2026: Raspberry Pi OS Lite 64-bit, Debian 13 trixie, Python 3.13).
 
-1. Raspberry Pi Imager → Raspberry Pi OS Lite (64-bit). Edit settings: hostname `jero`, your user,
+1. Raspberry Pi Imager → Raspberry Pi OS Lite (64-bit). Edit settings: hostname `qroot`, your user,
    2.4 GHz Wi-Fi (the Zero 2 W has no 5 GHz), country IN, **Services → Enable SSH**.
    No monitor needed: once it boots, `ssh <user>@jero.local`.
 2. System packages (run long ones in `tmux`; if you're on Raspberry Pi Connect and dpkg gets
@@ -31,10 +31,10 @@ Jero's Pi runs (verified 4 Oct 2026: Raspberry Pi OS Lite 64-bit, Debian 13 trix
    printf 'onnxruntime>=1.20\nnumpy>=2.1\npygame==2.6.1\n' > ~/py313-overrides.txt
    uv pip install -e . --override ~/py313-overrides.txt
    ```
-4. Jero:
+4. Qroot:
    ```bash
-   git clone https://github.com/dev-ansh-r/Qroot ~/Jero && ~/Jero/robot/setup_pi.sh
-   python ~/Jero/tools/policy_dryrun.py --imu none --seconds 10     # policy on the Pi, no hardware
+   git clone https://github.com/dev-ansh-r/Qroot ~/Qroot && ~/Qroot/robot/setup_pi.sh
+   python ~/Qroot/tools/policy_dryrun.py --imu none --seconds 10     # policy on the Pi, no hardware
    ```
 5. Copy `~/.config/jero/link.key` to the brain machine(s).
 
@@ -48,7 +48,7 @@ from `~/.bashrc` (or `source ~/.virtualenvs/open-duck-mini-runtime/bin/activate`
 
 `setup_pi.sh` sets Bluetooth up so the pad reconnects with the PS button after every boot:
 `AutoEnable=true`, `ClassicBondedOnly=false`, and `jero-bt-connectable.service`, which makes the
-adapter **connectable** and turns **SSP off** at boot (`robot/jero-bt-setup.sh`). Why:
+adapter **connectable** and turns **SSP off** at boot (`robot/qroot-bt-setup.sh`). Why:
 
 - not connectable: the Pi ignores the pad calling it after a reboot;
 - SSP on: the kernel refuses the pad's input channel ("Connection refused - security block" in
@@ -61,7 +61,7 @@ press PS, wait for a solid light bar, `ls /dev/input/js0`. Start the walk only o
 ## 1. Servo IDs (before assembly)
 
 ```bash
-~/Jero/tools/configure_servos.sh          # one servo on the bus at a time (--port /dev/ttyUSB0 for a USB-TTL adapter)
+~/Qroot/tools/configure_servos.sh          # one servo on the bus at a time (--port /dev/ttyUSB0 for a USB-TTL adapter)
 ```
 
 **Pass:** 14 labelled servos, each with its horn fitted at the zero position.
@@ -83,7 +83,7 @@ BNO055 goes (screws or a printed clip, no foam tape), wired to the same pins (VC
 
 ```bash
 i2cdetect -y 1                                   # expect 68
-python ~/Jero/tools/imu_check.py                 # guided, ~1 min, robot in your hands
+python ~/Qroot/tools/imu_check.py                 # guided, ~1 min, robot in your hands
 ```
 
 Tips from our first run (an "MPU9250" board that reports `WHO_AM_I 0x70 (MPU6500)`: same accel/gyro, fine):
@@ -104,7 +104,7 @@ Without the Waveshare adapter, the servo bus runs through a Raspberry Pi Pico fl
 First check the bus itself (reads only, nothing moves):
 
 ```bash
-python ~/Jero/tools/bus_test.py           # --ids 10,11,12,13,14,20,21,22,23,24 if the head isn't wired
+python ~/Qroot/tools/bus_test.py           # --ids 10,11,12,13,14,20,21,22,23,24 if the head isn't wired
 ```
 
 **Pass:** `PASS` (0 errors over 300 rounds, a missing ID fails fast and the next read works). Then:
@@ -142,10 +142,10 @@ cd ~/Open_Duck_Mini_Runtime/scripts && python v2_rl_walk_mujoco.py --onnx_model_
 **Pass:** it stands, steps in place, walks and turns on the sticks, and `A` pauses. If it leans, use `--pitch_bias`
 (degrees), or D-pad up/down to trim the gait frequency.
 
-## 7. Walk through Jero (pad + link)
+## 7. Walk through Qroot (pad + link)
 
 ```bash
-python ~/Jero/robot/jero_walk.py                  # pad still has priority
+python ~/Qroot/robot/qroot_walk.py                  # pad still has priority
 # brain:  python brain/teleop.py jero.local
 # any laptop:  python tools/estop.py jero.local
 ```
@@ -157,6 +157,6 @@ stop within 0.5 s, and `estop.py` pauses it.
 
 ```bash
 echo 'JERO_WALK_ARGS="--pitch_bias 0"' | sudo tee /etc/default/jero-walk
-~/Jero/robot/setup_pi.sh --replace-autostart && sudo reboot
+~/Qroot/robot/setup_pi.sh --replace-autostart && sudo reboot
 journalctl -u jero-walk -f
 ```

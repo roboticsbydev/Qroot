@@ -11,9 +11,9 @@ import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "jero_link" / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "qroot_link" / "src"))
 
-from jero_link import JeroClient, load_key
+from qroot_link import QrootClient, load_key
 
 
 def main():
@@ -25,7 +25,7 @@ def main():
     args = p.parse_args()
 
     key = None if args.key.lower() == "none" else load_key(args.key)
-    client = JeroClient(args.host, args.port, key=key)
+    client = QrootClient(args.host, args.port, key=key)
     if args.resume:
         client.press("A")
     else:

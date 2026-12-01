@@ -77,16 +77,23 @@ def _shift(r: np.ndarray) -> np.ndarray:
     return np.dot(r, r) * np.eye(3) - np.outer(r, r)
 
 
-def add_point_mass(inertial: ET.Element, dm: float, at: np.ndarray, box=_CASE) -> None:
+def add_point_mass(inertial: ET.Element, dm: float, at: np.ndarray, box=_CASE, rotation=None) -> None:
     """Add mass ``dm`` (a servo-sized box) at ``at`` (body frame) to an ``<inertial fullinertia=...>``."""
     m = float(inertial.get("mass"))
     c = _vec(inertial.get("pos"))
     inertia = _full_to_mat(_vec(inertial.get("fullinertia")))
     m2 = m + dm
+    if not np.isfinite(dm) or m2 <= 0 or not np.all(np.isfinite(at)):
+        raise ValueError("mass changes must be finite and leave a positive body mass")
     c2 = (m * c + dm * at) / m2
     a, b, h = box
     own = dm / 12.0 * np.diag([b * b + h * h, a * a + h * h, a * a + b * b])
+    if rotation is not None:
+        own = rotation @ own @ rotation.T
     inertia2 = inertia + m * _shift(c - c2) + own + dm * _shift(at - c2)
+    eig = np.linalg.eigvalsh(inertia2)
+    if eig[0] <= 0 or eig[2] > eig[0] + eig[1] + 1e-10:
+        raise ValueError("mass changes leave a nonphysical body inertia")
     inertial.set("mass", f"{m2:.9g}")
     inertial.set("pos", _fmt(c2))
     inertial.set("fullinertia", _fmt(_mat_to_full(inertia2)))
@@ -127,12 +134,65 @@ def apply(xml_text: str, profile: ServoProfile) -> str:
     return ET.tostring(root, encoding="unicode")
 
 
-def add_payload(xml_text: str, kg: float, offset=(0.0, 0.0, 0.0), size=(0.10, 0.08, 0.02)) -> str:
-    """Add a rigid ``kg`` payload to the trunk, ``offset`` metres from the trunk's centre of mass
-    (x forward, y left, z up). Default size is a board-sized box."""
+def _quat_to_mat(q: np.ndarray) -> np.ndarray:
+    w, x, y, z = q / np.linalg.norm(q)
+    return np.array(
+        [
+            [1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)],
+            [2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)],
+            [2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)],
+        ]
+    )
+
+
+def _rot_from_trunk(root: ET.Element, body: ET.Element) -> np.ndarray:
+    """Orientation of ``body`` relative to the trunk, with every joint at zero."""
+    parent = {child: p for p in root.iter() for child in p}
+    rot = np.eye(3)
+    while body.get("name") != TRUNK:
+        rot = _quat_to_mat(_vec(body.get("quat", "1 0 0 0"))) @ rot
+        body = parent[body]
+    return rot
+
+
+def add_payload(xml_text: str, kg: float, offset=(0.0, 0.0, 0.0), size=(0.10, 0.08, 0.02), body: str = TRUNK) -> str:
+    """Add a rigid ``kg`` payload to ``body``, ``offset`` metres from that body's centre of mass.
+    The offset is in trunk axes (x forward, y left, z up) with all joints at zero, so "forward"
+    means the same thing on the head as on the trunk. Default size is a board-sized box."""
+    return add_payloads(xml_text, [Payload(body, kg, tuple(offset), tuple(size))])
+
+
+@dataclass(frozen=True)
+class Payload:
+    """Signed mass change; offset and box dimensions use zero-pose trunk axes.
+
+    All offsets in a batch refer to the input XML's body CoM, before any payload
+    in that batch is added. Negative mass represents a removed component.
+    """
+
+    body: str
+    kg: float
+    offset: tuple[float, float, float] = (0.0, 0.0, 0.0)
+    size: tuple[float, float, float] = (0.10, 0.08, 0.02)
+
+
+def add_payloads(xml_text: str, payloads) -> str:
     root = ET.fromstring(xml_text)
-    trunk = root.find(f".//body[@name='{TRUNK}']/inertial")
-    add_point_mass(trunk, kg, _vec(trunk.get("pos")) + np.asarray(offset, dtype=float), box=size)
+    prepared = []
+    for p in payloads:
+        el = root.find(f".//body[@name='{p.body}']")
+        if el is None or el.find("inertial") is None:
+            raise ValueError(f"no inertial body named {p.body!r}")
+        size = np.asarray(p.size, dtype=float)
+        offset = np.asarray(p.offset, dtype=float)
+        if size.shape != (3,) or offset.shape != (3,) or not np.all(np.isfinite(size)) or np.any(size < 0):
+            raise ValueError("payload size and offset must have three finite coordinates; size must be nonnegative")
+        inertial = el.find("inertial")
+        rot = _rot_from_trunk(root, el).T
+        prepared.append((p, inertial, _vec(inertial.get("pos")) + rot @ offset, rot))
+    # Additions first allow relocation/replacement without a nonphysical intermediate body.
+    for p, inertial, at, rot in sorted(prepared, key=lambda item: -item[0].kg):
+        add_point_mass(inertial, p.kg, at, box=p.size, rotation=rot)
     return ET.tostring(root, encoding="unicode")
 
 

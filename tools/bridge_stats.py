@@ -4,7 +4,7 @@
 Run it right after tools/bus_test.py (not while the walk is running: only one program can own the
 port). Linux only, standard library only.
 
-    python ~/Jero/tools/bridge_stats.py
+    python ~/Qroot/tools/bridge_stats.py
 
 The bridge answers a broadcast packet with instruction 0xF0 itself; it never reaches the servos.
 """

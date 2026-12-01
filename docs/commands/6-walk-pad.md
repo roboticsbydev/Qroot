@@ -10,7 +10,7 @@ python tools/pad_test.py        # optional: move the sticks, see what the walk r
 Start the walk (it waits for the pad, finds the Pico, raises the walk's priority, logs to `~/jero-logs/`):
 
 ```bash
-robot/jero.sh
+robot/qroot.sh
 ```
 
 | Pad | Action |

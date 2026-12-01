@@ -6,9 +6,9 @@ observation exactly like upstream ``scripts/v2_rl_walk_mujoco.py`` (RLWalk.get_o
 the joints are assumed to follow the targets perfectly and both feet are on the ground.
 
     workon open-duck-mini-runtime
-    python ~/Jero/tools/policy_dryrun.py                      # MPU6050/6500/9250 via ~/.config/jero/imu.json
-    python ~/Jero/tools/policy_dryrun.py --imu none           # no IMU wired: robot "upright and still"
-    python ~/Jero/tools/policy_dryrun.py --vx 0.1 --seconds 30
+    python ~/Qroot/tools/policy_dryrun.py                      # MPU6050/6500/9250 via ~/.config/jero/imu.json
+    python ~/Qroot/tools/policy_dryrun.py --imu none           # no IMU wired: robot "upright and still"
+    python ~/Qroot/tools/policy_dryrun.py --vx 0.1 --seconds 30
 
 Tilt the IMU while it runs: the actions should change. Pass: no deadline misses at 50 Hz, no NaN.
 """

@@ -97,9 +97,9 @@ def head():
 
 
 def head_face_draft():
-    # Jero's D455 head draft (cad/rb3_realsense/build_head_draft.py) carries the same neck seat,
+    # Qroot's D455 head draft (cad/rb3_realsense/build_head_draft.py) carries the same neck seat,
     # shifted to lip x -49..-47.1, axis (y 0.1, z 193.9). head_floor/d455_cradle drafts are clear of the new lip.
-    return recut_neck_seat(load_solid("head_face_draft", HERE.parent / "03_jero_custom"), dx=-19.0, cy=0.1, cz=193.9, past_lip=0.1)
+    return recut_neck_seat(load_solid("head_face_draft", HERE.parent / "03_qroot_custom"), dx=-19.0, cy=0.1, cz=193.9, past_lip=0.1)
 
 
 def head_yaw_to_roll():

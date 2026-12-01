@@ -4,7 +4,7 @@ Upstream reads pygame joystick indices fixed to its Xbox layout. ``RemappedJoyst
 it and pygame and translates those Xbox indices to the pad's own, so the walk logic is untouched.
 
 Indices as seen by pygame on the Pi (SDL 2.28, Linux hid-playstation), verified 6 Oct 2026 on
-Jero's DualShock 4: axes 0/1 left stick, 2 L2 (rests at -1), 3/4 right stick, 5 R2 (rests at -1).
+Qroot's DualShock 4: axes 0/1 left stick, 2 L2 (rests at -1), 3/4 right stick, 5 R2 (rests at -1).
 Buttons follow the kernel order: 0 cross, 1 circle, 2 triangle, 3 square, 4 L1, 5 R1.
 
 What the walk does with them (upstream v2_rl_walk_mujoco.py):
@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import logging
 
-log = logging.getLogger("jero.pads")
+log = logging.getLogger("qroot.pads")
 
 # upstream Xbox index -> pad index
 XBOX = {"axes": {0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 5}, "buttons": {0: 0, 1: 1, 3: 3, 4: 4, 6: 6, 7: 7}}
@@ -80,7 +80,7 @@ def make_controller(command_freq: int, layout: str = "auto"):
     xc.pygame.joystick.Joystick = lambda i: RemappedJoystick(real(i), LAYOUTS[chosen])
     try:
         ctrl = xc.XBoxController(command_freq)  # its worker thread starts here, already remapped
-        ctrl.jero_button_names = BUTTON_NAMES[chosen]
+        ctrl.qroot_button_names = BUTTON_NAMES[chosen]
         return ctrl
     finally:
         xc.pygame.joystick.Joystick = real

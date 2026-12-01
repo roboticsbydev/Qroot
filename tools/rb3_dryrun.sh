@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Whole-robot dry run on the RB3 Gen 2: checks every part, nothing moves.
-#   ~/Jero/tools/rb3_dryrun.sh
+#   ~/Qroot/tools/rb3_dryrun.sh
 # Board health, servo bridge (+ a read-only bus test when the servos are powered), onboard IMU,
 # policy timing with the real IMU while the camera dashboard runs, PS4 pad, camera + dashboard,
 # speaker/mic, voice, network. Prints PASS / WARN / FAIL per line; exit 1 if anything FAILs.

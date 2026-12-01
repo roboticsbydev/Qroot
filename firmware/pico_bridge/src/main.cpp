@@ -1,4 +1,4 @@
-// Jero servo bus bridge for the Raspberry Pi Pico (RP2040).
+// Qroot servo bus bridge for the Raspberry Pi Pico (RP2040).
 //
 // The Pico replaces the Waveshare Bus Servo Adapter: it shows up on the Pi Zero 2 W as
 // /dev/ttyACM0 and carries Feetech STS packets between USB and the single-wire servo bus at

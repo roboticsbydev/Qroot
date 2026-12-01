@@ -1,10 +1,10 @@
-# Jero architecture
+# Qroot architecture
 
 Seven diagrams, one question each. Build order: **simulation first**. The MuJoCo digital twin runs the full stack (voice → intent → skills → link → policy) before any hardware is involved.
 
 ## Editing the diagrams
 
-- **One file, all pages:** [`Jero-architecture.drawio`](Jero-architecture.drawio). Open it in draw.io (app.diagrams.net, desktop app or the VS Code extension) and save it to Google Drive if you work from there. Or use *File → Import* to add its pages to an existing Drive diagram.
+- **One file, all pages:** [`Qroot-architecture.drawio`](Qroot-architecture.drawio). Open it in draw.io (app.diagrams.net, desktop app or the VS Code extension) and save it to Google Drive if you work from there. Or use *File → Import* to add its pages to an existing Drive diagram.
 - **One page per file:** `N-*.drawio.svg`. Each of these is a picture (it renders on GitHub and in this README) and an editable diagram at the same time: open it in draw.io, edit, save. Keep the `.drawio.svg` extension.
 - If you edit a page in one place, copy it to the other: either re-export that page from the combined file as `.drawio.svg`, or import the `.svg` back into the combined file.
 - Colours: blue = RB3 Gen 2 brain · green = robot (Pi Zero 2 W) · purple = training · orange = simulation · yellow = ops laptop · red = safety / gates.
@@ -47,9 +47,9 @@ The `"stop"` keyword skips the intent model entirely.
 
 ![Sim vs real](5-sim-vs-real.drawio.svg)
 
-`jero_walk.py --sim` swaps four interfaces (HWI, Imu, FeetContacts, clock) for MuJoCo-backed versions, using the same module-aliasing trick as `--imu mpu6050`. Nothing above those interfaces changes, so the brain can't tell sim from real.
+`qroot_walk.py --sim` swaps four interfaces (HWI, Imu, FeetContacts, clock) for MuJoCo-backed versions, using the same module-aliasing trick as `--imu mpu6050`. Nothing above those interfaces changes, so the brain can't tell sim from real.
 
-## 6 · Sequence: "Hey Jero, dance!"
+## 6 · Sequence: "Hey Qroot, dance!"
 
 ![Sequence](6-sequence-dance.drawio.svg)
 
@@ -59,9 +59,9 @@ The `"stop"` keyword skips the intent model entirely.
 
 ## Interfaces (contracts between parts)
 
-### Command: brain → robot, UDP 5005 (exists: `jero_link`)
+### Command: brain → robot, UDP 5005 (exists: `qroot_link`)
 
-`vx, vy, wz, neck_pitch, head_pitch, head_yaw, head_roll` + `buttons` (A B X Y LB RB dpad_up dpad_down) + `left_trigger, right_trigger` + `estop` + `ttl_ms` (50–2000). Signed with HMAC-SHA256. The receiver clamps every value to the limits in `jero_link/protocol.py`.
+`vx, vy, wz, neck_pitch, head_pitch, head_yaw, head_roll` + `buttons` (A B X Y LB RB dpad_up dpad_down) + `left_trigger, right_trigger` + `estop` + `ttl_ms` (50–2000). Signed with HMAC-SHA256. The receiver clamps every value to the limits in `qroot_link/protocol.py`.
 
 ### Telemetry: robot → brain, UDP 5006 (new, draft)
 
@@ -93,7 +93,7 @@ Same framing and key as commands, with a different magic number. Sent at 10 Hz.
 dance:
   from_mode: standing          # skills only start from Standing
   duration_s: 10
-  tracks:                      # values stay inside the jero_link limits
+  tracks:                      # values stay inside the qroot_link limits
     vy:          {sine: {amp: 0.08, hz: 0.5}}
     head_yaw:    {sine: {amp: 0.35, hz: 1.0}}
     neck_pitch:  {sine: {amp: 0.15, hz: 2.0, offset: 0.2}}
@@ -123,5 +123,5 @@ dance:
 | Fall threshold | Tilt angle and duration that count as "fallen" | Robot modes, telemetry |
 | Model placement | Which of Whisper / ModernBERT runs on the NPU vs CPU | Gate 4 measurements |
 | Robot voice | Chirps on the robot speaker only · words from the booth speaker | Speaker wiring |
-| Gamepad | Xbox (works now) · PS4 (needs a mapping in `jero_controller.py`) | Operator kit |
+| Gamepad | Xbox (works now) · PS4 (needs a mapping in `qroot_controller.py`) | Operator kit |
 | Router | Model, SSID and static IPs | Demo-day checklist |

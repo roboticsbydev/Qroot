@@ -1,12 +1,12 @@
 # 5. Walk without the joystick
 
-`robot/jero.sh` waits for the pad, so start the walk directly with `--no-xbox` and drive it from the
+`robot/qroot.sh` waits for the pad, so start the walk directly with `--no-xbox` and drive it from the
 keyboard over the link. **In the air first, then on the floor.**
 
 **Terminal A: the walk**
 
 ```bash
-python robot/jero_walk.py --board other --imu mpu6050 --serial-port /dev/jero-servo --no-xbox
+python robot/qroot_walk.py --board other --imu mpu6050 --serial-port /dev/jero-servo --no-xbox
 ```
 
 Check first whether it starts paused:
@@ -36,5 +36,5 @@ python brain/teleop.py 127.0.0.1
 
 Ctrl+C in terminal A stops the walk and releases the servos: hold the robot.
 
-This path skips the real-time priority boost `jero.sh` gives the walk. That's fine for a test, but use
+This path skips the real-time priority boost `qroot.sh` gives the walk. That's fine for a test, but use
 step 6 for the demo.

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Show what the walk receives from the gamepad: same code path as jero_walk.py (robot/pads.py ->
+"""Show what the walk receives from the gamepad: same code path as qroot_walk.py (robot/pads.py ->
 upstream XBoxController, 20 Hz worker thread), next to the raw joystick values.
 
-    python ~/Jero/tools/pad_test.py               # 20 s: move the sticks, press X/O/square/triangle
-    python ~/Jero/tools/pad_test.py --background  # same, with SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1
+    python ~/Qroot/tools/pad_test.py               # 20 s: move the sticks, press X/O/square/triangle
+    python ~/Qroot/tools/pad_test.py --background  # same, with SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1
 
 Nothing moves on the robot (no servo access).
 """

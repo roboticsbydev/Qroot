@@ -3,17 +3,17 @@
 
 Nothing moves; servos can be off. Board mounted in the robot for --calibrate.
 
-    python ~/Jero/tools/imu_rb3.py --install     # once: Qualcomm's sensor tool + its permission (sudo)
-    python ~/Jero/tools/imu_rb3.py               # test: rate, gravity, gyro noise (keep it still)
-    python ~/Jero/tools/imu_rb3.py --calibrate   # 4 guided poses -> ~/.config/jero/imu.json ("backend": "qsh")
-    python ~/Jero/tools/imu_rb3.py --live        # watch the values while you tilt the robot
+    python ~/Qroot/tools/imu_rb3.py --install     # once: Qualcomm's sensor tool + its permission (sudo)
+    python ~/Qroot/tools/imu_rb3.py               # test: rate, gravity, gyro noise (keep it still)
+    python ~/Qroot/tools/imu_rb3.py --calibrate   # 4 guided poses -> ~/.config/jero/imu.json ("backend": "qsh")
+    python ~/Qroot/tools/imu_rb3.py --live        # watch the values while you tilt the robot
 
 The test checks (held still):
   rate      >= 50 fresh samples/s for both accel and gyro (the walk runs at 50 Hz)
   gravity   |accel| is 9.8 m/s^2 +- 0.8
   gyro      bias < 0.05 rad/s, noise < 0.01 rad/s
 After --calibrate run tools/imu_tilt.py on the robot (standing tilt correction), as for the MPU; then
-robot/jero.sh uses the onboard IMU. (Not the IIO accel_3d/gyro_3d devices: those are the RealSense's.)
+robot/qroot.sh uses the onboard IMU. (Not the IIO accel_3d/gyro_3d devices: those are the RealSense's.)
 """
 
 from __future__ import annotations

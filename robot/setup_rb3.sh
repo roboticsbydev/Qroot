@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Set up Jero on a Qualcomm RB3 Gen 2 running Ubuntu (aarch64), replacing the Pi Zero 2 W.
+# Set up Qroot on a Qualcomm RB3 Gen 2 running Ubuntu (aarch64), replacing the Pi Zero 2 W.
 # Same robot software as the Pi; the Pi-only GPIO parts are swapped by robot/board_shims.py.
 # Idempotent: re-running only fills in what is missing. See docs/rb3gen2.md.
 #
-#   git clone https://github.com/dev-ansh-r/Qroot ~/Jero
-#   ~/Jero/robot/setup_rb3.sh
+#   git clone https://github.com/dev-ansh-r/Qroot ~/Qroot
+#   ~/Qroot/robot/setup_rb3.sh
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -56,8 +56,8 @@ git -C "$RUNTIME" checkout -q "$RUNTIME_SHA"
 uv pip install --python "$VENV/bin/python" -e "$RUNTIME" --no-deps
 uv pip install --python "$VENV/bin/python" numpy onnxruntime scipy pygame smbus2
 uv pip install --python "$VENV/bin/python" rustypot || warn "rustypot not installed: fine, the walk uses robot/feetech_io.py"
-uv pip install --python "$VENV/bin/python" -e "$REPO/jero_link"
-"$VENV/bin/python" -c "import onnxruntime, numpy, pygame, jero_link; print('ok: onnxruntime', onnxruntime.__version__, 'numpy', numpy.__version__)"
+uv pip install --python "$VENV/bin/python" -e "$REPO/qroot_link"
+"$VENV/bin/python" -c "import onnxruntime, numpy, pygame, qroot_link; print('ok: onnxruntime', onnxruntime.__version__, 'numpy', numpy.__version__)"
 
 step "Link key"
 if [ -f "$KEY_FILE" ]; then
@@ -81,7 +81,7 @@ sudo udevadm control --reload-rules && sudo udevadm trigger
 step "Bluetooth for the PS4 pad (reconnects with the PS button after a reboot)"
 sudo sed -i 's/^#\?AutoEnable=.*/AutoEnable=true/' /etc/bluetooth/main.conf
 sudo sed -i 's/^#\?ClassicBondedOnly=.*/ClassicBondedOnly=false/' /etc/bluetooth/input.conf
-sudo install -m 755 "$REPO/robot/jero-bt-setup.sh" /usr/local/bin/jero-bt-setup
+sudo install -m 755 "$REPO/robot/qroot-bt-setup.sh" /usr/local/bin/jero-bt-setup
 sudo install -m 644 "$REPO/robot/systemd/jero-bt-connectable.service" /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now jero-bt-connectable.service || warn "bluetooth setup didn't finish: check journalctl -u jero-bt-connectable"
@@ -96,9 +96,9 @@ sudo systemctl daemon-reload
 
 step "Done. Next (docs/rb3gen2.md):"
 cat <<'EOF'
-  1. i2cdetect -l; i2cdetect -y <bus>          find the IMU (68), then: python ~/Jero/tools/imu_check.py --bus <bus>
-  2. python ~/Jero/tools/bus_test.py --port /dev/jero-servo
-  3. python ~/Jero/tools/policy_dryrun.py      (policy + IMU, no servos)
+  1. i2cdetect -l; i2cdetect -y <bus>          find the IMU (68), then: python ~/Qroot/tools/imu_check.py --bus <bus>
+  2. python ~/Qroot/tools/bus_test.py --port /dev/jero-servo
+  3. python ~/Qroot/tools/policy_dryrun.py      (policy + IMU, no servos)
   4. pair the PS4 pad (btmgmt ssp on / bluetoothctl pair, trust, connect / btmgmt ssp off)
-  5. python ~/Jero/robot/jero_walk.py --board other --imu mpu6050 --no-link --serial-port /dev/jero-servo
+  5. python ~/Qroot/robot/qroot_walk.py --board other --imu mpu6050 --no-link --serial-port /dev/jero-servo
 EOF

@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
-"""Jero's eyes: RealSense colour + depth as a live web dashboard, and optional head-follow.
+"""Qroot's eyes: RealSense colour + depth as a live web dashboard, and optional head-follow.
 
 Open http://<robot>:8080 in any browser on the same network (laptop on a projector, phones):
 colour with the nearest person/object boxed and its distance, depth heatmap, a top-down radar and
 the numbers. Runs in its own environment (setup: robot/setup_vision.sh), next to the walk:
 
-    ~/.virtualenvs/jero-vision/bin/python ~/Jero/brain/eyes.py              # camera -> dashboard
-    ~/.virtualenvs/jero-vision/bin/python ~/Jero/brain/eyes.py --fake       # no camera: test scene
-    ~/.virtualenvs/jero-vision/bin/python ~/Jero/brain/eyes.py --follow     # + head turns to the nearest target
-    ~/.virtualenvs/jero-vision/bin/python ~/Jero/brain/eyes.py --follow --dry-run   # log head commands only
+    ~/.virtualenvs/jero-vision/bin/python ~/Qroot/brain/eyes.py              # camera -> dashboard
+    ~/.virtualenvs/jero-vision/bin/python ~/Qroot/brain/eyes.py --fake       # no camera: test scene
+    ~/.virtualenvs/jero-vision/bin/python ~/Qroot/brain/eyes.py --follow     # + head turns to the nearest target
+    ~/.virtualenvs/jero-vision/bin/python ~/Qroot/brain/eyes.py --follow --dry-run   # log head commands only
 
---follow sends head poses over the Jero link (the walk must run with the link on and be unpaused);
+--follow sends head poses over the Qroot link (the walk must run with the link on and be unpaused);
 the walk keeps balancing, vision only moves the head.
 
 Commands card: the page's buttons (capture image, say hi, dance, stop) POST /api/command. Capture is
 done here (3-2-1 on the feed, saved to ~/jero-photos/); the others go to brain/show.py, which speaks
-and moves the robot and posts what Jero said back (/api/say, robot only, brain/show_api.py).
+and moves the robot and posts what Qroot said back (/api/say, robot only, brain/show_api.py).
 Path card: the walk sends commanded velocity + gyro yaw rate over UDP (robot/telemetry.py, port
 5006); the dashboard integrates it into the covered path (an estimate: commands, not measured steps).
 Camera upside down? --rotate 180.
@@ -42,11 +42,11 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-sys.path.insert(1, str(HERE.parent / "jero_link" / "src"))
+sys.path.insert(1, str(HERE.parent / "qroot_link" / "src"))
 
 from skills import HEAD_UP, NEUTRAL
 
-log = logging.getLogger("jero.eyes")
+log = logging.getLogger("qroot.eyes")
 PAGE = HERE / "eyes.html"
 NEAR_M, FAR_M = 0.25, 3.0  # target search range
 CELL = 8  # detection grid: 8x8 pixel cells
@@ -359,7 +359,7 @@ def listen_telemetry(tracker: PathTracker, port: int = 5006, host: str = "127.0.
             except (ValueError, TypeError) as exc:
                 log.debug("bad telemetry: %s", exc)
 
-    th = threading.Thread(target=loop, name="jero-telemetry-rx", daemon=True)
+    th = threading.Thread(target=loop, name="qroot-telemetry-rx", daemon=True)
     th.start()
     log.info("path card: listening for walk telemetry on udp://%s:%d", host, port)
     return th
@@ -475,7 +475,7 @@ class Eyes:
         if wait:
             shoot()
         else:
-            threading.Thread(target=shoot, name="jero-photo", daemon=True).start()
+            threading.Thread(target=shoot, name="qroot-photo", daemon=True).start()
         return ev
 
     def save_photo(self, frame: np.ndarray) -> str:
@@ -642,7 +642,7 @@ def make_handler(eyes: Eyes, allow_remote: bool = False):
 
 
 def avoid_fastest_core() -> None:
-    """Keep off the core robot/jero.sh pins the walk to (highest cpu_capacity)."""
+    """Keep off the core robot/qroot.sh pins the walk to (highest cpu_capacity)."""
     caps = {}
     for f in Path("/sys/devices/system/cpu").glob("cpu[0-9]*/cpu_capacity"):
         try:
@@ -662,13 +662,13 @@ def main() -> int:
     p.add_argument("--http-port", type=int, default=8080)
     p.add_argument("--fps", type=int, default=15, choices=(5, 15, 30))
     p.add_argument("--rotate", type=int, default=0, choices=(0, 180))
-    p.add_argument("--follow", action="store_true", help="turn the head toward the nearest target (Jero link)")
+    p.add_argument("--follow", action="store_true", help="turn the head toward the nearest target (Qroot link)")
     p.add_argument("--dry-run", action="store_true", help="--follow: log head commands, don't send them")
     p.add_argument("--telemetry-port", type=int, default=5006, help="walk telemetry (UDP) for the path card")
     p.add_argument("--path-scale", type=float, default=1.0, help="path card: real speed / commanded speed")
     p.add_argument("--photos", default=str(Path.home() / "jero-photos"), help="where photos are saved")
     p.add_argument("--allow-remote", action="store_true", help="accept show actions (POST) from other machines")
-    p.add_argument("--host", default="127.0.0.1", help="robot running jero_walk.py with the link on")
+    p.add_argument("--host", default="127.0.0.1", help="robot running qroot_walk.py with the link on")
     p.add_argument("--port", type=int, default=5005)
     p.add_argument("--key", default=os.path.expanduser("~/.config/jero/link.key"))
     args = p.parse_args()
@@ -679,9 +679,9 @@ def main() -> int:
     log.info("camera: %s, %dx%d", source.name, source.k.width, source.k.height)
     client = None
     if args.follow and not args.dry_run:
-        from jero_link import JeroClient, load_key
+        from qroot_link import QrootClient, load_key
 
-        client = JeroClient(args.host, port=args.port, key=load_key(args.key)).start()
+        client = QrootClient(args.host, port=args.port, key=load_key(args.key)).start()
     elif args.follow:
 
         class LogClient:
@@ -702,7 +702,7 @@ def main() -> int:
         photos_dir=Path(args.photos).expanduser(),
         path=path,
     )
-    threading.Thread(target=eyes.run, name="jero-eyes", daemon=True).start()
+    threading.Thread(target=eyes.run, name="qroot-eyes", daemon=True).start()
 
     server = ThreadingHTTPServer((args.bind, args.http_port), make_handler(eyes, allow_remote=args.allow_remote))
     server.daemon_threads = True

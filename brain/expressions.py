@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Standing expressions: Jero stands, moves its head and makes robot noises from the speaker.
+"""Standing expressions: Qroot stands, moves its head and makes robot noises from the speaker.
 
-Runs next to the walk (robot/jero.sh keeps the Wi-Fi link on), like brain/voice.py. The walk keeps
+Runs next to the walk (robot/qroot.sh keeps the Wi-Fi link on), like brain/voice.py. The walk keeps
 balancing at zero speed; this only sends head poses over the link and plays sounds. The walk must
 be unpaused (Cross on the pad) for the head to move.
 
-    python ~/Jero/brain/expressions.py curious          # look around, question chirps
-    python ~/Jero/brain/expressions.py glitch           # malfunction, power down, reboot, happy
-    python ~/Jero/brain/expressions.py --loop           # both, again and again (stand-by at a booth)
-    python ~/Jero/brain/expressions.py curious --dry-run   # sounds + printed poses, robot untouched
-    python ~/Jero/brain/expressions.py --export ~/sounds   # just write the sounds as WAVs
+    python ~/Qroot/brain/expressions.py curious          # look around, question chirps
+    python ~/Qroot/brain/expressions.py glitch           # malfunction, power down, reboot, happy
+    python ~/Qroot/brain/expressions.py --loop           # both, again and again (stand-by at a booth)
+    python ~/Qroot/brain/expressions.py curious --dry-run   # sounds + printed poses, robot untouched
+    python ~/Qroot/brain/expressions.py --export ~/sounds   # just write the sounds as WAVs
 
 Sounds are synthesised (numpy, no files to ship), cached as WAVs in ~/.cache/jero/sounds/ and
 played with aplay (ALSA; --audio-device to pick one), else paplay / pw-play.
@@ -33,14 +33,14 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-sys.path.insert(1, str(HERE.parent / "jero_link" / "src"))
+sys.path.insert(1, str(HERE.parent / "qroot_link" / "src"))
 
 from skills import HEAD_UP, NEUTRAL
 
-log = logging.getLogger("jero.expressions")
+log = logging.getLogger("qroot.expressions")
 RATE = 22050
 CACHE = Path.home() / ".cache" / "jero" / "sounds"
-# jero_link's head limits (rad); poses stay inside them with a margin, the robot clamps again
+# qroot_link's head limits (rad); poses stay inside them with a margin, the robot clamps again
 LIMITS = {"neck_pitch": (-0.34, 1.1), "head_pitch": (-0.78, 0.3), "head_yaw": (-0.5, 0.5), "head_roll": (-0.5, 0.5)}
 
 
@@ -333,7 +333,7 @@ def main() -> int:
     p.add_argument("expression", nargs="?", choices=sorted(EXPRESSIONS), help="default with --loop: all of them")
     p.add_argument("--loop", action="store_true", help="repeat (all expressions in turn, or the one given)")
     p.add_argument("--pause", type=float, default=6.0, help="--loop: seconds standing still between expressions")
-    p.add_argument("--host", default="127.0.0.1", help="robot running jero_walk.py with the link on")
+    p.add_argument("--host", default="127.0.0.1", help="robot running qroot_walk.py with the link on")
     p.add_argument("--port", type=int, default=5005)
     p.add_argument("--key", default=os.path.expanduser("~/.config/jero/link.key"))
     p.add_argument("--audio-device", default=os.environ.get("JERO_AUDIO_DEVICE"), help="aplay -D device")
@@ -356,9 +356,9 @@ def main() -> int:
     if args.dry_run:
         client = PrintClient()
     else:
-        from jero_link import JeroClient, load_key
+        from qroot_link import QrootClient, load_key
 
-        client = JeroClient(args.host, port=args.port, key=load_key(args.key)).start()
+        client = QrootClient(args.host, port=args.port, key=load_key(args.key)).start()
 
     order = [args.expression] if args.expression else sorted(EXPRESSIONS)
     try:

@@ -24,6 +24,7 @@ training/train.sh                          # upstream "current win": flat_terrai
 - Monitor with `cd upstream/Open_Duck_Playground && uv run tensorboard --logdir ../../training/runs`.
 - Resume with `RESTORE=<checkpoint dir> training/train.sh`.
 - The repo doesn't document training time; record the wall-clock time of the first full run here.
+- **Qroot retrain (masses, STS3235, no foot switches): see [training_handoff.md](training_handoff.md).**
 
 ## Validate → deploy
 
@@ -37,6 +38,6 @@ A policy only goes on the robot after it walks in MuJoCo, and the first on-robot
 ## When we'd actually retrain
 
 - The measured part masses differ noticeably from the MJCF (see the weigh-in log in printing.md). Update
-  `upstream/.../xmls` in a Jero-owned copy, not in the submodule.
+  `upstream/.../xmls` in a Qroot-owned copy, not in the submodule.
 - We add payload (Jetson onboard, a bigger battery).
 - We want different command ranges or gaits (e.g., slower, steadier walking for crowds).

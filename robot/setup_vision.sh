@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # RealSense + dashboard environment on the RB3 Gen 2 (Ubuntu aarch64), separate from the walk's:
-#   ~/Jero/robot/setup_vision.sh
+#   ~/Qroot/robot/setup_vision.sh
 # Installs Intel's pyrealsense2 wheel (aarch64, no librealsense build needed), OpenCV and numpy into
 # ~/.virtualenvs/jero-vision, and the RealSense udev rules (camera usable without sudo).
-# Then: ~/.virtualenvs/jero-vision/bin/python ~/Jero/brain/eyes.py   ->  http://<robot>:8080
+# Then: ~/.virtualenvs/jero-vision/bin/python ~/Qroot/brain/eyes.py   ->  http://<robot>:8080
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

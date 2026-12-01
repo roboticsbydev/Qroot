@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Keyboard teleop over the Jero link. Works over SSH (plain terminal, no GUI).
+"""Keyboard teleop over the Qroot link. Works over SSH (plain terminal, no GUI).
 
     python brain/teleop.py jero.local
 
@@ -18,9 +18,9 @@ import time
 import tty
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "jero_link" / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "qroot_link" / "src"))
 
-from jero_link import LIMITS, JeroClient, load_key
+from qroot_link import LIMITS, QrootClient, load_key
 
 STEP = {"vx": 0.05, "vy": 0.05, "wz": 0.25, "head": 0.1}
 
@@ -42,7 +42,7 @@ def main():
 
     fd = sys.stdin.fileno()
     old = termios.tcgetattr(fd)
-    with JeroClient(args.host, args.port, key=key) as duck:
+    with QrootClient(args.host, args.port, key=key) as duck:
         try:
             tty.setcbreak(fd)
             print(__doc__)

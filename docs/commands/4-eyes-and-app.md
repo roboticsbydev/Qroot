@@ -2,10 +2,10 @@
 
 Two programs, each in its own terminal.
 
-**Terminal A: the dashboard (camera, depth, Commands, Jero says, Path covered)**
+**Terminal A: the dashboard (camera, depth, Commands, Qroot says, Path covered)**
 
 ```bash
-~/.virtualenvs/jero-vision/bin/python ~/Jero/brain/eyes.py
+~/.virtualenvs/jero-vision/bin/python ~/Qroot/brain/eyes.py
 ```
 
 Open `http://<rb3-address>:8080` on any laptop or phone on the same Wi-Fi (`hostname -I` gives the
@@ -23,8 +23,8 @@ Photos go to `~/jero-photos/`.
 **Terminal B: the show controller (makes the Commands buttons speak and move)**
 
 ```bash
-~/jero-speech/.venv/bin/python ~/Jero/brain/show.py --dry-run   # speaks + shows text, motions only logged
-~/jero-speech/.venv/bin/python ~/Jero/brain/show.py             # for real: walk must be running (step 5 or 6)
+~/jero-speech/.venv/bin/python ~/Qroot/brain/show.py --dry-run   # speaks + shows text, motions only logged
+~/jero-speech/.venv/bin/python ~/Qroot/brain/show.py             # for real: walk must be running (step 5 or 6)
 ```
 
 Buttons: **Capture image** (3-2-1, "Say cheese!", photo pops up), **Say hi** (greeting + wave),
@@ -33,7 +33,7 @@ Buttons: **Capture image** (3-2-1, "Say cheese!", photo pops up), **Say hi** (gr
 Say a line on the dashboard from any terminal:
 
 ```bash
-~/jero-speech/.venv/bin/python ~/Jero/brain/show_api.py say "Hello there"
+~/jero-speech/.venv/bin/python ~/Qroot/brain/show_api.py say "Hello there"
 ```
 
 Play the cached show lines to check the speaker:

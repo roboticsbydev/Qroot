@@ -11,8 +11,8 @@ Servos powered, robot on the floor. This tool:
   3. averages the IMU for 3 s and compares it with the sim reference below;
   4. saves the difference as accel_offset in ~/.config/jero/imu.json, then releases torque.
 
-    python ~/Jero/tools/imu_tilt.py            # measure + save
-    python ~/Jero/tools/imu_tilt.py --no-save  # measure only
+    python ~/Qroot/tools/imu_tilt.py            # measure + save
+    python ~/Qroot/tools/imu_tilt.py --no-save  # measure only
 
 Run tools/imu_check.py first (mounting + gyro bias); re-run this after any change to the IMU
 mounting or the joint offsets.
@@ -80,7 +80,7 @@ def main() -> int:
     except OSError as exc:
         sys.exit(
             f"servos don't answer ({exc}).\nCheck: servo power on; nothing else using the port "
-            f"(fuser -v {args.port}); python ~/Jero/tools/bridge_stats.py"
+            f"(fuser -v {args.port}); python ~/Qroot/tools/bridge_stats.py"
         )
     try:
         retry(io.set_kps, ids, [float(args.kp)] * len(ids))
@@ -121,7 +121,7 @@ def main() -> int:
         print("--no-save: nothing written")
         return 0
     m.save_config({"accel_offset": [round(float(x), 4) for x in offset]})
-    print(f"saved accel_offset to {m.CONFIG_PATH}; jero_walk.py --imu mpu6050 applies it.")
+    print(f"saved accel_offset to {m.CONFIG_PATH}; qroot_walk.py --imu mpu6050 applies it.")
     return 0
 
 

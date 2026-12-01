@@ -46,7 +46,7 @@ def test_walk_plans():
     assert skills.plan_for("walk", {"direction": "left"}).segments[0].vy > 0
     assert skills.plan_for("walk", {"steps": 5}).duration == pytest.approx(5 * skills.STEP_S)
     assert skills.plan_for("walk", {"speed": "fast", "duration_s": 99}).duration == skills.MAX_MOVE_S
-    assert skills.plan_for("walk", {"speed": "fast"}).segments[0].vx <= 0.15  # jero_link limit
+    assert skills.plan_for("walk", {"speed": "fast"}).segments[0].vx <= 0.15  # qroot_link limit
 
 
 def test_turn_dance_stop_none():
@@ -130,7 +130,7 @@ def test_elevenlabs_writes_wav(tmp_path):
         return Resp(b"\x01\x00" * 2205)  # 0.1 s of 22.05 kHz PCM
 
     tts = el.ElevenLabsTTS("k123", urlopen=urlopen)
-    out = tts.synthesize_to_wav("Hi, I'm Jero!", tmp_path / "a.wav")
+    out = tts.synthesize_to_wav("Hi, I'm Qroot!", tmp_path / "a.wav")
     with wave.open(out) as wf:
         assert wf.getframerate() == 22050 and wf.getnframes() == 2205
     assert "output_format=pcm_22050" in seen["url"] and seen["key"] == "k123" and seen["timeout"] == 3.0
@@ -164,7 +164,7 @@ def test_settings_file_and_env_override(tmp_path):
 
 
 # -- jero-speech import ------------------------------------------------------------------------
-def test_load_speech_uses_jero_speech_brain_package(tmp_path, monkeypatch):
+def test_load_speech_uses_qroot_speech_brain_package(tmp_path, monkeypatch):
     speech = tmp_path / "jero-speech" / "brain" / "speech"
     speech.mkdir(parents=True)
     (speech.parent / "__init__.py").write_text("")
