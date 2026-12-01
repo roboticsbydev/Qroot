@@ -49,10 +49,11 @@ say "servo bridge: $port"
 [ -f "$HOME/.config/jero/imu.json" ] || die "no IMU calibration: run tools/imu_rb3.py --calibrate (RB3 onboard IMU), then tools/imu_tilt.py"
 sed -n '/accel_offset/,/]/p' "$HOME/.config/jero/imu.json" | grep -Eq '[1-9]' || say "note: no tilt correction yet (tools/imu_tilt.py, servos on, standing)"
 [ -f "$HOME/.config/jero/link.key" ] || die "no link key (~/.config/jero/link.key): run the setup script"
-if grep -q '"start_paused": *false' "$HOME/duck_config.json" 2>/dev/null; then
-  say "note: start_paused is false in ~/duck_config.json: the robot steps as soon as it starts"
-else
+if grep -q '"start_paused": *true' "$HOME/duck_config.json" 2>/dev/null; then
   say "starts paused: press Cross (X) to walk"
+else
+  say "WARNING: ~/duck_config.json does not set \"start_paused\": true: the robot steps as soon as the walk starts"
+  say "         (set it to true there; robot/duck_config.json is the template)"
 fi
 
 # -- gamepad --------------------------------------------------------------------------------

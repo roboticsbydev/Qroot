@@ -41,6 +41,7 @@ def resolve_runtime(explicit: str | None) -> Path:
 def resolve_policy(explicit: str | None) -> Path:
     candidates = [
         explicit,
+        HOME / "jero_policy.onnx",  # the deployed policy (training/deploy_policy.sh symlink)
         HOME / "BEST_WALK_ONNX_2.onnx",
         REPO / "upstream" / "Open_Duck_Mini" / "BEST_WALK_ONNX_2.onnx",
     ]
