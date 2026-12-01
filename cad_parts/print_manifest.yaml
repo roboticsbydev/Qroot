@@ -246,6 +246,7 @@ parts:
     rotation_source: bambu studio auto-orient
     print_copies:
     - Design/2_trunk/trunk_back_plate.stl
+    status: 'final (original design), to print: batch 2026-12-02'
   trunk_lower:
     file: 03_qroot_custom/curvy_trunk/trunk_lower.step
     group: curvy_trunk

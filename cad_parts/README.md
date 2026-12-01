@@ -28,7 +28,7 @@ Bambu Studio's auto-orient when slicing (`print_rotation` in `print_manifest.yam
 | Folder | Contents | Status |
 |---|---|---|
 | `1_body_stock/` | 15 unchanged upstream parts (feet, knee sheets, spacers, roll-to-pitch, roll_motor_top, trunk_top, neck sheets, head_pitch_to_yaw, head_roll_mount), byte-identical to `upstream/Open_Duck_Mini/print/`, plus the hip bearing parts `1x_trunk_bottom_6002z` and `2x_roll_motor_bottom_6002z` | final; hip parts printed and fitted |
-| `2_trunk/` | trunk_lower, trunk_upper, trunk_back_plate | final, printed |
+| `2_trunk/` | trunk_lower, trunk_upper, trunk_back_plate | final; trunk_lower and trunk_upper printed, **trunk_back_plate to print** |
 | `3_head/` | head_d455, head_base_d455, head_horn_left/right_d455 (with the speaker-dock rail; the stock speaker stand and antennas are gone), plus `1x_head_yaw_to_roll_6002z` (neck shaft into the head's 6002Z) | head shell and base printed 2026-11-27; **to print:** both horns and the neck shaft |
 | `4_leg_tops/` | leg_pod_left/right and leg_pod_cap_left/right, already in your print orientation (outer face down; brim the caps). They replace the stock `left/right_cache` | final 2026-12-02, to print |
 | `5_inside_electronics/` | rb3_bracket, fan_holder, battery2_cradle, custom_board_tunnel | rb3_bracket printed 2026-12-02, fan_holder and tunnel printed; **to print:** battery2_cradle. The tunnel is replaced once the custom-board plate is designed (later) |
