@@ -307,6 +307,10 @@ parts:
   head_yaw_to_roll_6002z:
     file: 05_bearing_6002z/head_yaw_to_roll_6002z.step
     group: 05_bearing_6002z
+    print_copies:
+    - Design/3_head/1x_head_yaw_to_roll_6002z.stl
+    loads: whole head (~0.5 kg with the D455) through the D14.8 shaft in the 6002Z; print 100% infill or 6+ walls
+    accepted: 'thin wall (0.76-0.86 mm) and knife edge at (49, +-12, 148) / (59, 3, 129) are the stock upstream geometry, identical in head_yaw_to_roll.stl; only the shaft is re-cut'
     print_rotation: [0.0, 0.0, -135.69]
     rotation_source: bambu studio auto-orient
   roll_motor_bottom_6002z:

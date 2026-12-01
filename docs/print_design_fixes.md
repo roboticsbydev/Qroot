@@ -54,7 +54,11 @@ Generated 2026-11-30 from `tools/print_inspect.py` (full run) and the qroot-full
 - **Body bearing parts (6002Z):**
   - Hip: `trunk_bottom_6002z` and 2× `roll_motor_bottom_6002z` are **printed, fitted and good** (user, 2026-12-01), and in `1_body_stock`. P1 item 4 is closed by the real part.
   - `head_6002z` is **not used**: the printed D455 head has its own 6002Z seat. P1 item 5 is dropped.
-  - **Open: `head_yaw_to_roll_6002z`**, the Ø14.8 neck shaft into the head's 6002Z. P1 item 3 is a 0.12 mm wall on the neck load path, plus a 121 mm² neck section. Fix it before printing. The stock `head_yaw_to_roll` (Ø19.8 shaft) doesn't fit a 6002Z.
+  - **`head_yaw_to_roll_6002z`: ready to print, in `Design/3_head/`** (2026-12-01). P1 item 3 is closed. Checked side by side with the stock `head_yaw_to_roll.stl`:
+    - The 0.76 / 0.86 mm walls, the knife edge at (49, ±12, 148) and the narrow section at print z 35 are the same in the stock part. The "0.12 mm" was the knife-edge tip read as a wall.
+    - Only the shaft is re-cut: Ø14.8, 8 mm into the 9 mm bearing. Regenerated: single valid solid, same volume (28.84 cm³).
+    - Print the shaft solid (100% infill, or 6+ walls). In Bambu's orientation it lies flat, so the layers run along the shaft.
+    - The stock part (Ø19.8 shaft) doesn't fit the head's 6002Z.
 - **Policy:** retrain with the final masses: battery 2 at the front-right, the converters, and the plate. First remove the 0.06 kg placeholder from the sts3235 profile.
 
 ## Trunk: status after the full test (2026-11-30, latest)
