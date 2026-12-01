@@ -486,7 +486,16 @@ def main() -> int:
     g.add_argument("--seed", type=int, default=0)
     g.add_argument("--viewer", action="store_true", help="show the gate in real time")
     g.add_argument("--manual-push", action="store_true", help="use P/I/J/K/L in the viewer for kicks")
-    args = p.parse_args()
+    # argparse.REMAINDER in a subparser rejects a leading option ("train --env joystick ..." fails with
+    # "unrecognized arguments: --env"), so split off everything after "train" and pass it through as is.
+    argv = sys.argv[1:]
+    rest = []
+    if "train" in argv:
+        i = argv.index("train")
+        argv, rest = argv[: i + 1], argv[i + 1 :]
+    args = p.parse_args(argv)
+    if args.cmd == "train":
+        args.rest = rest
     try:
         payloads = [servo_model.Payload(row[0], float(row[1]), tuple(map(float, row[2:]))) for row in args.payload]
         if args.payload_file:
