@@ -120,6 +120,13 @@ parts:
     rotation_source: matched to print copy
     print_copies:
     - 03_qroot_custom/curvy_leg_pod/leg_pod_cap_left_print.stl
+    - Design/4_leg_tops/leg_pod_cap_left.stl
+    status: 'final 2026-12-02 (source_fix_leg_pods.py), to print; Design copy = user print orientation (outer face down)'
+    features:
+    - at: [-35.1, 123.1, -20.4]
+      kind: snap pin seat
+      note: not a screw; d5.2 hole + blind d5.9 catch pocket (roof y 126.6) for the pod's slotted d5.0 pin (barb
+        d5.5); cap is pressed on along the pin axis, nothing to drive (source_fix_leg_pods.py)
   leg_pod_cap_right:
     file: 03_qroot_custom/curvy_leg_pod/leg_pod_cap_right.step
     group: curvy_leg_pod
@@ -127,6 +134,13 @@ parts:
     rotation_source: matched to print copy
     print_copies:
     - 03_qroot_custom/curvy_leg_pod/leg_pod_cap_right_print.stl
+    - Design/4_leg_tops/leg_pod_cap_right.stl
+    status: 'final 2026-12-02 (source_fix_leg_pods.py), to print; Design copy = user print orientation (outer face down)'
+    features:
+    - at: [-35.1, -123.1, -20.4]
+      kind: snap pin seat
+      note: not a screw; d5.2 hole + blind d5.9 catch pocket (roof y -126.6) for the pod's slotted d5.0 pin (barb
+        d5.5); cap is pressed on along the pin axis, nothing to drive (source_fix_leg_pods.py)
   leg_pod_left:
     file: 03_qroot_custom/curvy_leg_pod/leg_pod_left.step
     group: curvy_leg_pod
@@ -134,6 +148,18 @@ parts:
     rotation_source: matched to print copy
     print_copies:
     - 03_qroot_custom/curvy_leg_pod/leg_pod_left_print.stl
+    - Design/4_leg_tops/leg_pod_left.stl
+    status: 'final 2026-12-02 (source_fix_leg_pods.py), to print; Design copy = user print orientation (outer face down)'
+    features:
+    - at: [-35.1, 121.8, -20.4]
+      kind: cap snap pin + spigot pocket
+      note: slotted d5.0 pin with d5.5 barb in a d9 pocket for the cap's d8.4 spigot; fit-tested, unchanged
+    - at: [-43.1, 118.8, -20.4]
+      kind: M3 head counterbore
+      note: d6.5 counterbore (floor y 115.1) over the d3.5 M3 mounting hole, not an M5 insert
+    - at: [-27.1, 118.8, -20.4]
+      kind: M3 head counterbore
+      note: d6.5 counterbore (floor y 115.1) over the d3.5 M3 mounting hole, not an M5 insert
   leg_pod_right:
     file: 03_qroot_custom/curvy_leg_pod/leg_pod_right.step
     group: curvy_leg_pod
@@ -141,6 +167,18 @@ parts:
     rotation_source: matched to print copy
     print_copies:
     - 03_qroot_custom/curvy_leg_pod/leg_pod_right_print.stl
+    - Design/4_leg_tops/leg_pod_right.stl
+    status: 'final 2026-12-02 (source_fix_leg_pods.py), to print; Design copy = user print orientation (outer face down)'
+    features:
+    - at: [-35.1, -121.8, -20.4]
+      kind: cap snap pin + spigot pocket
+      note: slotted d5.0 pin with d5.5 barb in a d9 pocket for the cap's d8.4 spigot; fit-tested, unchanged
+    - at: [-43.1, -118.8, -20.4]
+      kind: M3 head counterbore
+      note: d6.5 counterbore (floor y -115.1) over the d3.5 M3 mounting hole, not an M5 insert
+    - at: [-27.1, -118.8, -20.4]
+      kind: M3 head counterbore
+      note: d6.5 counterbore (floor y -115.1) over the d3.5 M3 mounting hole, not an M5 insert
   battery2_cradle:
     file: 03_qroot_custom/curvy_trunk/battery2_cradle.step
     group: curvy_trunk

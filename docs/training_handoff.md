@@ -28,14 +28,14 @@ The kinematics are unchanged: the same joints, link lengths, joint axes and refe
 
    | | Stock (sts3235 model) | Qroot v2 |
    |---|---|---|
-   | Total mass | 2.384 kg | **3.143 kg** (+0.76 kg, +32 %) |
+   | Total mass | 2.384 kg | **3.150 kg** (+0.77 kg, +32 %) |
    | `trunk_assembly` | 0.805 kg, CoM (−46.1, 0.3, 39.9) mm | **1.408 kg**, CoM (−55.1, 1.6, 39.3) |
    | `head_assembly` | 0.407 kg, CoM (19.2, −3.8, 202.0) | **0.562 kg**, CoM (40.9, −3.5, 205.9), the camera forward |
-   | Whole-robot CoM | (−22.5, 0.1, 37.9) | (−25.1, 0.6, **46.8**): 9 mm higher |
+   | Whole-robot CoM | (−22.5, 0.1, 37.9) | (−25.4, 0.6, **47.1**): 9 mm higher |
 
    Frame: trunk body frame, mm, zero pose, x forward, y left, z up.
    - The payload also cancels the sts3235 profile's 60 g `extra_trunk_kg` placeholder, because the batteries are now modelled explicitly.
-   - Leg masses are unchanged, apart from the leg pods (item 2 in §3).
+   - Leg masses: only the leg pods change. Each pod + cap (52.5 g) replaces a stock leg cover (49.2 g) on `knee_and_ankle_assembly` / `_3`, which moves with hip pitch.
 2. **Servo model: STS3235.** Use `training/servo_model.py`, profile `sts3235`, which `jero_sim.py` uses by default. It scales the upstream-identified STS3215 model by datasheet ratios:
    - kp and force range ×1.54
    - max motor velocity 5.24 → 4.53 rad/s
@@ -62,10 +62,10 @@ Unchanged: task `flat_terrain_backlash`, env `joystick`, rewards, the reference 
 
 ## 3. Inputs still open before the final run
 
-A smoke run can start now. The **final** run should wait for these. Each changes rows in `qroot_payload.py`, so regenerate the JSON afterwards:
+A smoke run can start now. Items 1 and 2 are settled. The **final** run should wait for item 3; item 4 only needs a re-check later. Each changes rows in `qroot_payload.py`, so regenerate the JSON afterwards:
 
-1. **Battery 1 position.** A layout study is running on whether to lay battery 1 flat, low across the back (108 mm along y). This would free space for the custom-board plate. If it goes ahead, battery 1 moves from (−132.5, 37.5, 32.2) to roughly (−132, 0, −9) mm. That puts it lower and on the centreline, which is good for balance.
-2. **Leg pods** replace the stock leg covers (`left/right_cache`, 49 g est each), at about +5 g each. The rows are commented in `qroot_payload.py`, waiting for the final part and the body it's screwed to.
+1. **Battery 1 position: settled (2026-12-02).** It stays upright at the back-left, as in the payload. The study found no lower or full-width position that fits the printed trunk, and both packs in the front walked worst in the sim.
+2. **Leg pods: done (2026-12-02).** In the payload as above.
 3. **Scale weights** of the printed parts: trunk_lower, trunk_upper, back plate, rb3_bracket, fan_holder, head shell, head base. They're CAD estimates today, and the head shell + base estimate (270 g) is the largest uncertainty.
 4. **Custom-board plate and converters:** modelled at about (−99, 15, 77) mm. The plate is designed later, so if it moves more than about 10 mm, rerun the gate (§5). A retrain is only needed if the gate drops.
 

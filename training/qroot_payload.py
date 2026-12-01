@@ -71,9 +71,12 @@ ROWS = [
     (T, 12.0, (-19.0, -35.0, -18.0), (32, 32, 9), "scale - est", "right hip 6002Z minus stock bearing"),
     (H, 12.0, (-44.5, 0.1, 193.9), (9, 32, 32), "scale - est", "neck 6002Z minus stock bearing"),
     # --- leg pods: replace the stock leg covers left/right_cache (49.2 g est each) -------------------
-    # PENDING the leg-pod fix: set the body each pod is screwed to and its final mass, then uncomment.
-    # ("<leg body>", -49.2, (-21.5, 103.0, -28.9), (40, 30, 90), "est", "stock left_cache"),
-    # ("<leg body>", +53.7, (-30.0, 105.0, -23.0), (104, 42, 146), "est", "leg_pod_left + cap"),
+    # The pods screw (2x M3) to the knee_to_ankle sheet on the hip-pitch output horn, so they move with
+    # knee_and_ankle_assembly (right: _3). Pod 40.7 g + cap 11.8 g (fixed 2026-12-02, source_fix_leg_pods.py).
+    ("knee_and_ankle_assembly", -49.2, (-21.5, 103.0, -28.9), (40, 30, 90), "est", "stock left_cache"),
+    ("knee_and_ankle_assembly_3", -49.2, (-21.5, -103.0, -28.9), (40, 30, 90), "est", "stock right_cache"),
+    ("knee_and_ankle_assembly", 52.5, (-30.2, 113.1, -16.9), (104, 42, 146), "est", "leg_pod_left + cap"),
+    ("knee_and_ankle_assembly_3", 52.5, (-30.2, -113.1, -16.9), (104, 42, 146), "est", "leg_pod_right + cap"),
 ]
 
 

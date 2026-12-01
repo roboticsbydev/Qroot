@@ -46,11 +46,17 @@ Generated 2026-11-30 from `tools/print_inspect.py` (full run) and the qroot-full
 - **Head (`3_head`): final. The shell and base were printed 2026-11-27; the two horns and the neck shaft are still to print.** The printed STLs are byte-identical to the current export, including the speaker-dock rail. Fixed geometry: the head P2/P3 items below are now things to check on the printed part, not changes to make.
   - Check: the 12 sideways M3 inserts hold, the screws into the crown inserts can be driven, the horns slide and click (0.12 mm at the click), and no edges have chipped.
   - The stock head and expression parts are not needed (user, 2026-12-02).
-- **Leg tops (`4_leg_tops`): not final.**
-  - P1 item 6: leg_pod_left wall 1.10 mm.
-  - P2 item 6: no driver path to the cap screw.
-  - P3 cap knife edges down to 0.05 mm.
-  - Stale `leg_pod_cap_*_print.stl`.
+- **Leg tops (`4_leg_tops`): final 2026-12-02, to print.** Fixed by `curvy_leg_pod/source_fix_leg_pods.py`, which starts from the originals archived in `archive/old_leg_pod_2026-12-02/`. Print check: 0 FAIL.
+  - **P1-6:** pocket floor 1.10 → 2.50 mm.
+  - **P3:** the pod tongue edge goes from ~0 to a 1.30 mm land, and the cap rim from 0.10 mm to a 1.25 mm land. The 0.25 mm sliver between the pocket and the counterbores is removed, which opens 3.2 mm windows.
+  - **P2-6 is not a screw:** it's the pod's barbed d5 snap pin into a catch pocket in the cap. There's nothing to drive, so no tunnel was cut.
+  - The pin, slot, catch pocket, spigot and M3 feet are unchanged versus the fit-tested originals. Left and right are exact mirrors. Print copies are fresh.
+  - **Mounting:** each pod screws (2× M3 socket head) to the knee_to_ankle sheet on the hip-pitch horn, before the cap goes on. The cap then presses on until the pin clicks.
+  - **Check in the test print:**
+    - The barb catches by only 0.15 mm on radius, and it sits in layers 1–3 in your orientation (elephant's foot).
+    - The cap rim trim leaves a 2.9–5 mm strip of the pod's seat showing.
+    - Use a brim on the caps: the dome apex is the only bed contact.
+  - **Design copies** are your print orientation, outer face down. The manifest's `print_rotation` is the opposite flip, so its overhang numbers don't describe your copies.
 - **Body bearing parts (6002Z):**
   - Hip: `trunk_bottom_6002z` and 2× `roll_motor_bottom_6002z` are **printed, fitted and good** (user, 2026-12-01), and in `1_body_stock`. P1 item 4 is closed by the real part.
   - `head_6002z` is **not used**: the printed D455 head has its own 6002Z seat. P1 item 5 is dropped.
