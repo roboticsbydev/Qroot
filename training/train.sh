@@ -26,18 +26,21 @@ args=(--env "$ENV_NAME" --task "$TASK" --num_timesteps "$STEPS" --output_dir "$O
 {
   echo "qroot_commit=$(git -C "$REPO" rev-parse HEAD 2>/dev/null || echo none)"
   echo "playground_commit=$(git -C "$PG" rev-parse HEAD)"
-  echo "task=$TASK steps=$STEPS env=$ENV_NAME servo=$SERVO foot_contacts=${FOOT_CONTACTS:-zero} payload=$PAYLOAD started=$(date -Is)"
+  echo "task=$TASK steps=$STEPS env=$ENV_NAME servo=$SERVO foot_contacts=${FOOT_CONTACTS:-zero} dr=${JERO_DR:-qroot} imu_delay=${JERO_IMU_DELAY:-on} payload=$PAYLOAD started=$(date -Is)"
   [ "$PAYLOAD" != none ] && echo "payload_sha256=$(sha256sum "$PAYLOAD" | cut -d' ' -f1)"
   nvidia-smi --query-gpu=name --format=csv,noheader
+  echo "training_lock_sha256=$(sha256sum "$REPO/training/uv.lock" | cut -d' ' -f1)"
+  uv run --project "$REPO/training" python -c \
+    "import importlib.metadata as m; print(' '.join(f'{p}=={m.version(p)}' for p in ('playground','mujoco','mujoco-mjx','jax','jaxlib','brax')))"
 } > "$OUT/run_info.txt"
 
 cd "$PG"
-echo "run dir: $OUT   (tensorboard: cd $PG && uv run tensorboard --logdir $OUT)"
+echo "run dir: $OUT   (tensorboard: uv run --project $REPO/training tensorboard --logdir $OUT)"
 sim=(--servo "$SERVO" --foot-contacts "${FOOT_CONTACTS:-zero}")
 if [ "$PAYLOAD" != none ]; then
   cp "$PAYLOAD" "$OUT/payload.json"
   sim+=(--payload-file "$PAYLOAD")
 fi
-uv run python "$REPO/training/qroot_sim.py" "${sim[@]}" train "${args[@]}" 2>&1 | tee "$OUT/train.log"
+uv run --project "$REPO/training" python "$REPO/training/qroot_sim.py" "${sim[@]}" train "${args[@]}" 2>&1 | tee "$OUT/train.log"
 echo "finished $(date -Is)" >> "$OUT/run_info.txt"
 find "$OUT" -maxdepth 1 -name '*.onnx' -printf '%T@ %p\n' | sort -rn | head -3 | cut -d' ' -f2-
