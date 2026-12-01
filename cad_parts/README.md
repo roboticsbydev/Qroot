@@ -27,14 +27,14 @@ Bambu Studio's auto-orient when slicing (`print_rotation` in `print_manifest.yam
 
 | Folder | Contents | Status |
 |---|---|---|
-| `1_body_stock/` | 15 unchanged upstream parts (feet, knee sheets, spacers, roll-to-pitch, roll_motor_top, trunk_top, neck sheets, head_pitch_to_yaw, head_roll_mount), byte-identical to `upstream/Open_Duck_Mini/print/` | final |
+| `1_body_stock/` | 15 unchanged upstream parts (feet, knee sheets, spacers, roll-to-pitch, roll_motor_top, trunk_top, neck sheets, head_pitch_to_yaw, head_roll_mount), byte-identical to `upstream/Open_Duck_Mini/print/`, plus the hip bearing parts `1x_trunk_bottom_6002z` and `2x_roll_motor_bottom_6002z` | final; hip parts printed and fitted |
 | `2_trunk/` | trunk_lower, trunk_upper, trunk_back_plate | final, printed |
 | `3_head/` | head_d455, head_base_d455, head_horn_left/right_d455 (with the speaker-dock rail; the stock speaker stand and antennas are gone) | final, printed 2026-11-27 |
 | `4_leg_tops/` | empty: the leg pods are not final | open |
 | `5_inside_electronics/` | rb3_bracket, fan_holder, battery2_cradle, custom_board_tunnel | final (the tunnel is replaced once the custom-board plate is designed) |
 
 Not in Design yet, and why:
-- **6002Z bearing parts** (`trunk_bottom_6002z` 1x, `roll_motor_bottom_6002z` 2x, `head_yaw_to_roll_6002z` 1x): open P1 thin-wall FAILs in `docs/print_design_fixes.md`. They replace the stock `trunk_bottom`, `roll_motor_bottom` and `head_yaw_to_roll`, so those three aren't in `1_body_stock/` either.
+- **`head_yaw_to_roll_6002z`** (1x): open P1 thin-wall FAIL (0.12 mm) in `docs/print_design_fixes.md`. It replaces the stock `head_yaw_to_roll`, whose Ø19.8 shaft doesn't fit the head's 6002Z. `head_6002z` isn't used: the D455 head has its own 6002Z seat.
 - **Stock parts the new trunk replaces:** `body_front`, `body_back`, `body_middle_bottom`, `body_middle_top`.
 - **Stock head and expression parts** (`head`, `head_bot_sheet`, `left/right_cache`, eyes, antenna holders, bulb, flash parts, speaker parts) and `battery_pack_lid`: whether the D455 head and the new trunk replace them is still to be confirmed.
 

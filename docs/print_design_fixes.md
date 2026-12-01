@@ -51,9 +51,10 @@ Generated 2026-11-30 from `tools/print_inspect.py` (full run) and the qroot-full
   - P2 item 6: no driver path to the cap screw.
   - P3 cap knife edges down to 0.05 mm.
   - Stale `leg_pod_cap_*_print.stl`.
-- **Body bearing parts (6002Z): not final.**
-  - P1 items 3–5: head_yaw_to_roll_6002z (0.12 mm wall), trunk_bottom_6002z (1.04 mm), head_6002z (1.01 mm).
-  - Until they're fixed, `1_body_stock` has no trunk_bottom, roll_motor_bottom or head_yaw_to_roll.
+- **Body bearing parts (6002Z):**
+  - Hip: `trunk_bottom_6002z` and 2× `roll_motor_bottom_6002z` are **printed, fitted and good** (user, 2026-12-01), and in `1_body_stock`. P1 item 4 is closed by the real part.
+  - `head_6002z` is **not used**: the printed D455 head has its own 6002Z seat. P1 item 5 is dropped.
+  - **Open: `head_yaw_to_roll_6002z`**, the Ø14.8 neck shaft into the head's 6002Z. P1 item 3 is a 0.12 mm wall on the neck load path, plus a 121 mm² neck section. Fix it before printing. The stock `head_yaw_to_roll` (Ø19.8 shaft) doesn't fit a 6002Z.
 - **Policy:** retrain with the final masses: battery 2 at the front-right, the converters, and the plate. First remove the 0.06 kg placeholder from the sts3235 profile.
 
 ## Trunk: status after the full test (2026-11-30, latest)

@@ -293,6 +293,8 @@ parts:
   head_6002z:
     file: 05_bearing_6002z/head_6002z.step
     group: 05_bearing_6002z
+    skip: true
+    skip_reason: 'not used: the printed D455 head (head_d455) has its own 6002Z seat'
     print_rotation: [45.0, 90.0, 0.0]
     rotation_source: bambu studio auto-orient
   head_face_draft_6002z:
@@ -310,10 +312,18 @@ parts:
   roll_motor_bottom_6002z:
     file: 05_bearing_6002z/roll_motor_bottom_6002z.step
     group: 05_bearing_6002z
+    print_copies:
+    - Design/1_body_stock/2x_roll_motor_bottom_6002z.stl
+    - 05_bearing_6002z/bambu_hip_6002z/2x_roll_motor_bottom_6002z.stl
+    printed: 'printed and fitted (user, 2026-12-01): fixed geometry, don''t change this part'
     print_rotation: [0.0, 90.0, 0.0]
     rotation_source: bambu studio auto-orient
   trunk_bottom_6002z:
     file: 05_bearing_6002z/trunk_bottom_6002z.step
     group: 05_bearing_6002z
+    print_copies:
+    - Design/1_body_stock/1x_trunk_bottom_6002z.stl
+    - 05_bearing_6002z/bambu_hip_6002z/1x_trunk_bottom_6002z.stl
+    printed: 'printed and fitted (user, 2026-12-01): fixed geometry, don''t change this part'
     print_rotation: [-0.0, -0.0, 0.0]
     rotation_source: bambu studio auto-orient
