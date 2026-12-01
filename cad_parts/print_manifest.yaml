@@ -60,25 +60,40 @@ groups:
       - custom_board_tunnel
       - trunk_upper
       reason: tunnel slider seated on its rail end-stop
+    - pair:
+      - battery2_cradle
+      - trunk_lower
+      reason: 'cradle base rests on the floor (z -25); its snap hooks (1.5 mm) ride over the front tongue tabs on the
+        way in and click under them'
     assembly:
     - part: trunk_lower
       insert: [0, 0, 1]
       travel: 0
       note: slid up onto the skeleton; floor screws from below
+    - part: battery2_cradle
+      insert: [0, 0, -1]
+      travel: 15
+      note: bench, trunk_lower in the hand; dropped into the front-right nose, its two arms straddle the front tongue
+        tabs and the snap hooks click under them (the arms flex 1.0 mm inboard on the way down); battery 2 then goes
+        in from above (108 mm, crush ribs), 2 mm foam on its front face, leads out the top. trunk_lower then goes up
+        from below with the pack riding in it (checked clear for 220 mm)
     - part: trunk_upper
       insert: [0, 0, -1]
       travel: 20
-      note: lowered over the lower tabs; 4 sideways M3 into the tabs
+      note: head/neck top NOT fitted yet; lowered over the seam lip and six tabs; 6 sideways M3x5 (max) into M3x3
+        inserts, 3 per side
     - part: fan_holder
       insert: [1, 0, 0]
       travel: 70
       bench_screws: true
-      note: fan zip-tied on the bench; slides in from the back
+      note: fan zip-tied on the bench; slides in from the back; must go in before the battery, which then holds
+        it back
     - part: rb3_bracket
       insert: [1, 0, 0]
       travel: 70
       bench_screws: true
-      note: RB3 nutted on the bench; slides in from the back
+      note: RB3 nutted on the bench; slides in from the back; must go in before the battery, which then holds it
+        back
     - part: custom_board_tunnel
       insert: [1, 0, 0]
       travel: 45
@@ -126,13 +141,41 @@ parts:
     rotation_source: matched to print copy
     print_copies:
     - 03_qroot_custom/curvy_leg_pod/leg_pod_right_print.stl
+  battery2_cradle:
+    file: 03_qroot_custom/curvy_trunk/battery2_cradle.step
+    group: curvy_trunk
+    print_rotation: [0, 0, 0]
+    rotation_source: 'designer: as assembled, base down; walls, arms and prongs vertical, no supports'
+    print_copies:
+    - Design/5_inside_electronics/battery2_cradle.stl
+    loads: battery 2 (178 g, upright) in it; a fall puts the pack on the front lips (forward) or the back wall bearing
+      pad (backward, onto the skeleton)
+    features:
+    - at: [24.0, -50.3, 46.2]
+      kind: snap hook
+      note: TAB_HOOK right, x 20..28, 1.5 mm proud, 1.0 mm under trunk_lower's front tab (z 48); mirrored left at y +50.3
+    - at: [24.0, -51.4, 52.7]
+      kind: locating prongs
+      note: TAB_PRONGS, fins at x 15.8..17.7 and 30.3..33.0 straddle the tab (x 18..30) with 0.3 mm; mirrored left
+    - at: [34.0, -20.0, 20.0]
+      kind: crush ribs
+      note: CRUSH_RIBS, 4 vertical half-round ribs at x 28 / 40 on the y -37 and -3 walls, 0.25 mm interference
+    - at: [18.4, -11.0, 55.0]
+      kind: bearing pad
+      note: BEARING_PAD, back wall face at x 17.8, 1.0 mm from stock trunk_top (x 16.8), 2.2 from trunk_bottom
+    - at: [20.0, -21.0, 10.0]
+      kind: lightening windows
+      note: BACK_WINDOWS, two 12 x 44 mm windows in the back wall (y -33..-21, -17..-5, z -12..32)
+    - at: [30.0, -25.0, -23.0]
+      kind: lightening slots
+      note: BASE_SLOTS, 6 mm slots under the pack block, open to the floor, 2 mm top skin
   custom_board_tunnel:
     file: 03_qroot_custom/curvy_trunk/custom_board_tunnel.step
     group: curvy_trunk
     print_rotation: [0.0, 90.0, 0.0]
     rotation_source: bambu studio auto-orient
     print_copies:
-    - Design/custom_board_tunnel.stl
+    - Design/5_inside_electronics/custom_board_tunnel.stl
     printed: '2026-11-30, from an early zip: fixed geometry, adapt the trunk to it, don''t change this part'
   fan_holder:
     file: 03_qroot_custom/curvy_trunk/fan_holder.step
@@ -140,25 +183,15 @@ parts:
     print_rotation: [0.0, -0.0, -0.0]
     rotation_source: bambu studio auto-orient
     print_copies:
-    - Design/fan_holder.stl
+    - Design/5_inside_electronics/fan_holder.stl
     printed: '2026-11-30, from an early zip: fixed geometry, adapt the trunk to it, don''t change this part'
-  rail_fit_test_slider:
-    file: 03_qroot_custom/curvy_trunk/rail_fit_test_slider.step
-    group: curvy_trunk_tests
-    print_rotation: [90.0, 0.0, -0.0]
-    rotation_source: bambu studio auto-orient
-  rail_fit_test_wall:
-    file: 03_qroot_custom/curvy_trunk/rail_fit_test_wall.step
-    group: curvy_trunk_tests
-    print_rotation: [-90.0, -0.0, -0.0]
-    rotation_source: bambu studio auto-orient
   rb3_bracket:
     file: 03_qroot_custom/curvy_trunk/rb3_bracket.step
     group: curvy_trunk
     print_rotation: [0.0, -0.0, -0.0]
     rotation_source: bambu studio auto-orient
     print_copies:
-    - Design/rb3_bracket.stl
+    - Design/5_inside_electronics/rb3_bracket.stl
   source_trunk_top_cad:
     file: 03_qroot_custom/curvy_trunk/source_trunk_top_cad.stl
     group: curvy_trunk
@@ -172,14 +205,14 @@ parts:
     print_rotation: [-180.0, -0.0, 0.0]
     rotation_source: bambu studio auto-orient
     print_copies:
-    - Design/trunk_back_plate.stl
+    - Design/2_trunk/trunk_back_plate.stl
   trunk_lower:
     file: 03_qroot_custom/curvy_trunk/trunk_lower.step
     group: curvy_trunk
     print_rotation: [0, 0, 0]
     rotation_source: 'confirmed (designer: floor down, open side up)'
     print_copies:
-    - Design/trunk_lower.stl
+    - Design/2_trunk/trunk_lower.stl
     inserts:
       M3: [4.0, 3.0]
   trunk_upper:
@@ -188,18 +221,11 @@ parts:
     print_rotation: [-180.0, -0.07, -180.0]
     rotation_source: bambu studio auto-orient
     print_copies:
-    - Design/trunk_upper.stl
+    - Design/2_trunk/trunk_upper.stl
     features:
     - at: [47, 24, 70]
       kind: microphone seat
       note: 6 mm electret capsule, push fit; not an insert
-  d455_cradle_draft:
-    file: 03_qroot_custom/d455_cradle_draft.stl
-    group: misc
-    print_rotation: [0, 0, 0]
-    rotation_source: guessed
-    skip: true
-    skip_reason: 'reference/draft, not a print part (set skip: false to inspect)'
   head_base_d455:
     file: 03_qroot_custom/d455_head/head_base_d455.step
     group: d455_head
@@ -237,13 +263,6 @@ parts:
     rotation_source: bambu studio auto-orient
   head_face_draft:
     file: 03_qroot_custom/head_face_draft.stl
-    group: misc
-    print_rotation: [0, 0, 0]
-    rotation_source: guessed
-    skip: true
-    skip_reason: 'reference/draft, not a print part (set skip: false to inspect)'
-  head_floor_draft:
-    file: 03_qroot_custom/head_floor_draft.stl
     group: misc
     print_rotation: [0, 0, 0]
     rotation_source: guessed

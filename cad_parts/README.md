@@ -12,10 +12,31 @@ restructured, this folder becomes the single source.
 | `04_reference_assembly/` | Full Qroot RB3 + D455 + LiPo design reference (FreeCAD) | FCStd |
 | `05_bearing_6002z/` | **Print these** instead of the matching `01_` parts: re-cut for 6002Z bearings | STL + STEP |
 
-**In the git repo:** only `03_qroot_custom/` and `05_bearing_6002z/`, without four files over 20 MB
-(`head_6002z.step`, `head_face_draft_6002z.step`, `jero_internal_rb3.FCStd`, `underbody_core_proposal.FCStd`).
-The other folders stay on the design machine, so `make_d455_head.py` needs `04_reference_assembly/` there to
-regenerate the head.
+| `Design/` | **Final, print-ready STLs only.** Slice from here. Nothing is written here while designing | STL |
+| `archive/` | Superseded designs and old drafts, moved here, never deleted (design machine only) | any |
+
+**In the git repo:** only `03_qroot_custom/` and `05_bearing_6002z/`, without the files over 20 MB
+(`head_6002z.step`, `head_face_draft_6002z.step`). `.gitignore` keeps the other folders on the design machine,
+so `make_d455_head.py` needs `04_reference_assembly/` and `cad-fit-check/` there to regenerate the head.
+
+## Design/: what to print (2026-12-01)
+
+The robot is the stock Open Duck Mini v2 body with a new trunk, head, leg tops and internal electronics parts.
+Stock files carry their print count as a prefix (`4x_` = print four). Every STL is in the assembly frame, so use
+Bambu Studio's auto-orient when slicing (`print_rotation` in `print_manifest.yaml` is the same plane).
+
+| Folder | Contents | Status |
+|---|---|---|
+| `1_body_stock/` | 15 unchanged upstream parts (feet, knee sheets, spacers, roll-to-pitch, roll_motor_top, trunk_top, neck sheets, head_pitch_to_yaw, head_roll_mount), byte-identical to `upstream/Open_Duck_Mini/print/` | final |
+| `2_trunk/` | trunk_lower, trunk_upper, trunk_back_plate | final, printed |
+| `3_head/` | empty: the D455 head is not final | open |
+| `4_leg_tops/` | empty: the leg pods are not final | open |
+| `5_inside_electronics/` | rb3_bracket, fan_holder, battery2_cradle, custom_board_tunnel | final (the tunnel is replaced once the custom-board plate is designed) |
+
+Not in Design yet, and why:
+- **6002Z bearing parts** (`trunk_bottom_6002z` 1x, `roll_motor_bottom_6002z` 2x, `head_yaw_to_roll_6002z` 1x): open P1 thin-wall FAILs in `docs/print_design_fixes.md`. They replace the stock `trunk_bottom`, `roll_motor_bottom` and `head_yaw_to_roll`, so those three aren't in `1_body_stock/` either.
+- **Stock parts the new trunk replaces:** `body_front`, `body_back`, `body_middle_bottom`, `body_middle_top`.
+- **Stock head and expression parts** (`head`, `head_bot_sheet`, `left/right_cache`, eyes, antenna holders, bulb, flash parts, speaker parts) and `battery_pack_lid`: whether the D455 head and the new trunk replace them is still to be confirmed.
 
 Not copied because of size or vendor origin (still in `cad/rb3_realsense/`): the 240 MB
 `onshape/*.step`, the RB3/D455 vendor models in `sources/`, and `cad-fit-check/*.brep`.
@@ -51,7 +72,7 @@ Trade-offs to know:
 Checked: no other bearing seats exist in `02_mods_upstream/` or `03_qroot_custom/` beyond the head draft. Every part is watertight (`head_6002z` keeps 6 non-manifold edges from the upstream file, on the
 head top, away from the bearing). Profiles were re-measured, and no other part occupies the added material.
 
-`Jero_print_pack.zip` still contains the **old** 20 mm versions of these four parts.
+The old `Jero_print_pack.zip` (with the **old** 20 mm versions of these four parts) is now in `archive/old_drafts_2026-12-01/`.
 
 ## D455 aperture test strip (`03_qroot_custom/d455_test_strip/`)
 
