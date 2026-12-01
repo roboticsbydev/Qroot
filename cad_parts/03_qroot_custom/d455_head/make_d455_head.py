@@ -285,6 +285,38 @@ def rests():
     return out
 
 
+# Speaker dock: one standard rail on the base, robot's right, behind the side grille. Any future speaker box that
+# carries the matching channel slides on from the back and clicks; the stock speaker stand's screw holes stay too.
+# Rail envelope 10 wide x 10 tall: 6 mm stem, 45 degree flare to a 10 mm head (prints without support).
+DOCK_Y, DOCK_X = -66.0, (10.0, 40.0)          # rail centreline, back end .. front end: 30 mm, centred behind the grille
+DOCK_STEM, DOCK_HEAD, DOCK_H, DOCK_FLARE_Z = 6.0, 10.0, 10.0, 6.0
+DOCK_FIT = 0.25                               # per side, in the box's channel
+DOCK_SPACE = dict(x=(-8.0, 55.0), y=(-92.0, -50.0), z=(FLOOR_TOP, FLOOR_TOP + 38.0))   # room a speaker box may use
+
+
+def dock_profile(grow=0.0, x=0.0):
+    s, h, f = DOCK_STEM / 2 + grow, DOCK_HEAD / 2 + grow, DOCK_FLARE_Z - grow
+    z0, z1 = FLOOR_TOP - FACE_ROOT, FLOOR_TOP + DOCK_H + grow
+    pts = [V(x, DOCK_Y - s, z0), V(x, DOCK_Y + s, z0), V(x, DOCK_Y + s, FLOOR_TOP + f), V(x, DOCK_Y + h, FLOOR_TOP + f + (h - s)),
+           V(x, DOCK_Y + h, z1), V(x, DOCK_Y - h, z1), V(x, DOCK_Y - h, FLOOR_TOP + f + (h - s)), V(x, DOCK_Y - s, FLOOR_TOP + f)]
+    return Part.Face(Part.makePolygon(pts + [pts[0]]))
+
+
+def dock():
+    rail = dock_profile(0.0, DOCK_X[0]).extrude(V(DOCK_X[1] - DOCK_X[0], 0, 0))
+    rail = rail.fuse(Part.makeSphere(1.2, V(DOCK_X[0] + 6.0, DOCK_Y, FLOOR_TOP + DOCK_H + 0.4 - 1.2)))        # click bump near the back
+    stop = Part.makeBox(2.0, 16.0, DOCK_H + 2.0 + FACE_ROOT, V(DOCK_X[1], DOCK_Y - 8.0, FLOOR_TOP - FACE_ROOT))  # end stop at the front
+    return rail.fuse(stop)
+
+
+def dock_test_slider():
+    """Blank 30 mm slider with the matching channel: print it to test the rail, and copy its channel into the speaker box."""
+    blk = Part.makeBox(30.0, 22.0, DOCK_H + 4.0 - 0.3, V(DOCK_X[0], DOCK_Y - 11.0, FLOOR_TOP + 0.3))
+    ch = dock_profile(DOCK_FIT, DOCK_X[0] - 1.0).extrude(V(32.0, 0, 0))
+    ch = ch.fuse(Part.makeSphere(1.2 + DOCK_FIT, V(DOCK_X[0] + 6.0, DOCK_Y, FLOOR_TOP + DOCK_H + 0.4 - 1.2)))
+    return blk.cut(ch)
+
+
 def bracket():
     parts = []
     for s in (1, -1):
@@ -356,8 +388,7 @@ def save(name, s, ang=0.2):
 
 def check(parts):
     d = App.openDocument(str(REF))
-    names = {"head_yaw_to_roll", "head_roll_mount", "head_pitch_to_yaw", "speaker_stand", "speaker_interface",
-             "speaker_top", "speaker_bottom"}
+    names = {"head_yaw_to_roll", "head_roll_mount", "head_pitch_to_yaw"}     # the stock speaker gives way to the dock
     refs = {o.Label: o.Shape for o in d.Objects
             if o.Label in names or (o.Label.endswith("007") and ("WJ-WK00" in o.Label or "palonier" in o.Label))}
     refs["d455_envelope"] = opt.place(opt.stadium(opt.CAM_W - 0.3, opt.CAM_H - 0.3, 0.0, 26.0), CAM_FRONT_X, LENS_Y, LENS_Z)
@@ -383,9 +414,10 @@ if __name__ == "__main__":
     fused = sh.fuse([side_rail(side) for side in (1, -1)]).removeSplitter()
     assert len(fused.Solids) == 1, f"head fused into {len(fused.Solids)} bodies"
     head = fused.Solids[0]
-    fused = base.fuse([brk, plate] + rests()).removeSplitter()
+    fused = base.fuse([brk, plate, dock()] + rests()).removeSplitter()
     assert len(fused.Solids) == 1, f"base fused into {len(fused.Solids)} bodies"
     base = fused.Solids[0]
+    slider = dock_test_slider()
     parts = {"head_d455": head, "head_base_d455": base,
              "head_horn_left_d455": horns[1], "head_horn_right_d455": horns[-1]}
 
@@ -423,6 +455,21 @@ if __name__ == "__main__":
     print(f"camera rests: top z {rest_top:.2f}; under a 29.0 mm camera {189.7 - rest_top:.2f} mm, under a 29.5 mm camera {189.45 - rest_top:.2f} mm")
     print(f"head lowered over base + camera, worst overlap {worst:.3f} mm3; camera vs base {base.common(cam_env).Volume:.3f} mm3")
     assert worst < 0.01, "head cannot be lowered over the base"
+
+    # speaker dock: rail vs head, test slider on the rail, and the whole reserved space against the neck yoke as the head rolls
+    _d = App.openDocument(str(REF)); _yoke = [o.Shape for o in _d.Objects if o.Label == "head_yaw_to_roll"][0].copy(); App.closeDocument(_d.Name)
+    sp = DOCK_SPACE
+    space = Part.makeBox(sp["x"][1] - sp["x"][0], sp["y"][1] - sp["y"][0], sp["z"][1] - sp["z"][0], V(sp["x"][0], sp["y"][0], sp["z"][0]))
+    worst_roll = 0.0
+    for ang in range(-30, 31, 5):
+        yk = _yoke.copy(); yk.rotate(V(0, BRG_Y, BRG_Z), V(1, 0, 0), ang)       # head rolls about the bearing axis; here the yoke turns the other way
+        worst_roll = max(worst_roll, yk.common(space).Volume + yk.common(base).Volume)
+    print(f"speaker dock: slider vs base {slider.common(base).Volume:.3f} mm3, reserved space vs head {space.common(head).Volume:.1f} mm3, "
+          f"vs base (rail only expected) {space.common(base).Volume:.0f} mm3, yoke through +/-30 deg roll {worst_roll:.2f} mm3")
+    sl = slider.copy(); sl.translate(V(-40, 0, 0))
+    print(f"  slider pulled 40 mm back off the rail: overlap {sl.common(base).Volume:.3f} mm3")
+    MeshPart.meshFromShape(Shape=slider, LinearDeflection=0.03, AngularDeflection=0.2).write(str(HERE / "speaker_dock_test_slider.stl"))
+    slider.exportStep(str(HERE / "speaker_dock_test_slider.step"))
 
     # guard: the 6002Z seat housing and every floor screw pillar must survive into the head
     ring = Part.makeCylinder(19, 11, V(-51.5, 0.1, 193.9), V(1, 0, 0)).cut(Part.makeCylinder(16.2, 11, V(-51.5, 0.1, 193.9), V(1, 0, 0)))

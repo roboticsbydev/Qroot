@@ -229,21 +229,33 @@ parts:
   head_base_d455:
     file: 03_qroot_custom/d455_head/head_base_d455.step
     group: d455_head
+    print_copies:
+    - Design/3_head/head_base_d455.stl
+    printed: '2026-11-27, from qroot_head_stl.zip (identical to this export): fixed geometry, don''t change this part'
     print_rotation: [0.0, 0.0, -0.0]
     rotation_source: bambu studio auto-orient
   head_d455:
     file: 03_qroot_custom/d455_head/head_d455.step
     group: d455_head
+    print_copies:
+    - Design/3_head/head_d455.stl
+    printed: '2026-11-27, from qroot_head_stl.zip (identical to this export): fixed geometry, don''t change this part'
     print_rotation: [-45.0, -90.0, 0.0]
     rotation_source: bambu studio auto-orient
   head_horn_left_d455:
     file: 03_qroot_custom/d455_head/head_horn_left_d455.step
     group: d455_head
+    print_copies:
+    - Design/3_head/head_horn_left_d455.stl
+    printed: '2026-11-27, from qroot_head_stl.zip (identical to this export): fixed geometry, don''t change this part'
     print_rotation: [-0.0, -0.0, 0.0]
     rotation_source: bambu studio auto-orient
   head_horn_right_d455:
     file: 03_qroot_custom/d455_head/head_horn_right_d455.step
     group: d455_head
+    print_copies:
+    - Design/3_head/head_horn_right_d455.stl
+    printed: '2026-11-27, from qroot_head_stl.zip (identical to this export): fixed geometry, don''t change this part'
     print_rotation: [0.0, -0.0, -0.0]
     rotation_source: bambu studio auto-orient
   speaker_dock_test_slider:
