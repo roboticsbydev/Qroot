@@ -114,7 +114,7 @@ def zero_foot_contacts() -> None:
 FLOOR_FRICTION = (0.5, 1.0)  # upstream's intended range (randomize.py)
 
 
-def qroot_randomization(mass_kg: float = 0.2, com_mm=(15.0, 10.0, 10.0)) -> None:
+def qroot_randomization(mass_kg: float = 0.2, com_mm=(15.0, 10.0, 10.0), servo_force: float = 0.0) -> None:
     """Point upstream's torso and floor randomization at the right model elements. Call after install().
 
     Upstream randomize.py hard-codes two ids that are wrong for this model:
@@ -127,7 +127,9 @@ def qroot_randomization(mass_kg: float = 0.2, com_mm=(15.0, 10.0, 10.0)) -> None
     Here we keep the rest of upstream's randomization (link masses x U(0.9, 1.1), kp, armature,
     joint friction, qpos0), restore body 1 and geom 0 to nominal, and apply
     - trunk_assembly: mass +U(-mass_kg, mass_kg), CoM per axis +U(-com_mm, com_mm) (trunk axes);
-    - floor: sliding friction U(*FLOOR_FRICTION)."""
+    - floor: sliding friction U(*FLOOR_FRICTION);
+    - optionally (servo_force > 0): each servo's force limit x U(1 - servo_force, 1 + servo_force),
+      because the STS3235 model is scaled from datasheet ratios, not identified on a rig."""
     import jax
     import jax.numpy as jp
     import mujoco
@@ -163,13 +165,22 @@ def qroot_randomization(mass_kg: float = 0.2, com_mm=(15.0, 10.0, 10.0)) -> None
 
         body_mass, body_ipos, geom_friction = fix(rng, model.body_mass, model.body_ipos, model.geom_friction)
         model = model.tree_replace({"body_mass": body_mass, "body_ipos": body_ipos, "geom_friction": geom_friction})
+        if servo_force > 0:
+
+            @jax.vmap
+            def force(key):
+                f = jax.random.uniform(jax.random.fold_in(key, 0x5E), (m.nu,), minval=1 - servo_force, maxval=1 + servo_force)
+                return jp.asarray(m.actuator_forcerange) * f[:, None]
+
+            model = model.tree_replace({"actuator_forcerange": force(rng)})
+            in_axes = in_axes.tree_replace({"actuator_forcerange": 0})
         return model, in_axes
 
     domain_randomize._qroot = True
     randomize.domain_randomize = domain_randomize  # runner.py looks it up when the runner is built
 
 
-def imu_delay() -> None:
+def imu_delay(max_steps: int | None = None) -> None:
     """Delay the gyro and accelerometer the policy sees, by 0 .. imu_max_delay - 1 control steps
     (a fresh draw each step, as upstream draws its IMU delay). Call after install().
 
@@ -188,7 +199,7 @@ def imu_delay() -> None:
     def _get_obs(self, data, info, contact):
         obs = upstream_get_obs(self, data, info, contact)
         cfg = self._config.noise_config
-        lo, hi = int(cfg.imu_min_delay), int(cfg.imu_max_delay)
+        lo, hi = int(cfg.imu_min_delay), int(cfg.imu_max_delay) if max_steps is None else max_steps + 1
         imu = obs["state"][:6]  # noisy gyro (3) + noisy accelerometer (3), as the policy sees them
         hist = info.get("qroot_imu_history")
         hist = jp.tile(imu, max(hi, 1)) if hist is None else jp.roll(hist, 6).at[:6].set(imu)
@@ -472,6 +483,19 @@ def main() -> int:
         help="train: delay the policy's gyro/accelerometer by upstream's imu_min/max_delay (default on); "
         "'off' = upstream behaviour (no delay on them)",
     )
+    p.add_argument(
+        "--imu-max-delay",
+        type=int,
+        default=None,
+        help="train, --imu-delay on: largest delay in control steps (default: upstream's, 2 = 40 ms)",
+    )
+    p.add_argument(
+        "--servo-force-dr",
+        type=float,
+        default=0.0,
+        help="train, --dr qroot: each servo's force limit x U(1-x, 1+x) (default 0 = off; e.g. 0.2)",
+    )
+    p.add_argument("--train-seed", type=int, default=None, help="train: PPO seed (default: upstream's)")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("check")
     t = sub.add_parser("train", help="upstream runner.py; remaining args are passed through")
@@ -527,15 +551,34 @@ def main() -> int:
         if args.dr == "qroot":
             if args.trunk_mass_kg < 0 or min(args.trunk_com_mm) < 0:
                 p.error("trunk randomization ranges must be nonnegative")
-            qroot_randomization(args.trunk_mass_kg, args.trunk_com_mm)
+            if not 0 <= args.servo_force_dr < 1:
+                p.error("--servo-force-dr must be in [0, 1)")
+            qroot_randomization(args.trunk_mass_kg, args.trunk_com_mm, args.servo_force_dr)
             print(
                 f"DR: {servo_model.TRUNK} mass +U(-{args.trunk_mass_kg}, {args.trunk_mass_kg}) kg, "
-                f"CoM +U(-v, v) mm with v={list(args.trunk_com_mm)}; floor friction U{FLOOR_FRICTION}",
+                f"CoM +U(-v, v) mm with v={list(args.trunk_com_mm)}; floor friction U{FLOOR_FRICTION}; "
+                f"servo force x U(1 -/+ {args.servo_force_dr})",
                 file=sys.stderr,
             )
+        elif args.servo_force_dr:
+            p.error("--servo-force-dr needs --dr qroot")
         if args.imu_delay == "on":
-            imu_delay()
-            print("IMU delay: on the policy's gyro + accelerometer (upstream imu_min/max_delay)", file=sys.stderr)
+            if args.imu_max_delay is not None and args.imu_max_delay < 0:
+                p.error("--imu-max-delay must be >= 0")
+            imu_delay(args.imu_max_delay)
+            print(f"IMU delay: on the policy's gyro + accelerometer, max {args.imu_max_delay if args.imu_max_delay is not None else 'upstream (2)'} steps", file=sys.stderr)
+        if args.train_seed is not None:
+            from mujoco_playground.config import locomotion_params
+
+            upstream_cfg = locomotion_params.brax_ppo_config
+
+            def seeded(name):
+                cfg = upstream_cfg(name)
+                cfg.seed = args.train_seed
+                return cfg
+
+            locomotion_params.brax_ppo_config = seeded  # common/runner.py calls it through the module
+            print(f"PPO seed: {args.train_seed}", file=sys.stderr)
     return {"check": cmd_check, "train": cmd_train, "view": cmd_view, "gate": cmd_gate}[args.cmd](profile, args)
 
 

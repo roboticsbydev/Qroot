@@ -26,7 +26,7 @@ args=(--env "$ENV_NAME" --task "$TASK" --num_timesteps "$STEPS" --output_dir "$O
 {
   echo "qroot_commit=$(git -C "$REPO" rev-parse HEAD 2>/dev/null || echo none)"
   echo "playground_commit=$(git -C "$PG" rev-parse HEAD)"
-  echo "task=$TASK steps=$STEPS env=$ENV_NAME servo=$SERVO foot_contacts=${FOOT_CONTACTS:-zero} dr=${JERO_DR:-qroot} imu_delay=${JERO_IMU_DELAY:-on} payload=$PAYLOAD started=$(date -Is)"
+  echo "task=$TASK steps=$STEPS env=$ENV_NAME servo=$SERVO foot_contacts=${FOOT_CONTACTS:-zero} dr=${JERO_DR:-qroot} imu_delay=${JERO_IMU_DELAY:-on} sim_args="${JERO_SIM_ARGS:-}" restore=${RESTORE:-none} payload=$PAYLOAD started=$(date -Is)"
   [ "$PAYLOAD" != none ] && echo "payload_sha256=$(sha256sum "$PAYLOAD" | cut -d' ' -f1)"
   nvidia-smi --query-gpu=name --format=csv,noheader
   echo "training_lock_sha256=$(sha256sum "$REPO/training/uv.lock" | cut -d' ' -f1)"
@@ -37,6 +37,9 @@ args=(--env "$ENV_NAME" --task "$TASK" --num_timesteps "$STEPS" --output_dir "$O
 cd "$PG"
 echo "run dir: $OUT   (tensorboard: uv run --project $REPO/training tensorboard --logdir $OUT)"
 sim=(--servo "$SERVO" --foot-contacts "${FOOT_CONTACTS:-zero}")
+# extra jero_sim options, e.g. JERO_SIM_ARGS="--servo-force-dr 0.2 --imu-max-delay 3 --train-seed 1"
+# shellcheck disable=SC2206
+[ -n "${JERO_SIM_ARGS:-}" ] && sim+=(${JERO_SIM_ARGS})
 if [ "$PAYLOAD" != none ]; then
   cp "$PAYLOAD" "$OUT/payload.json"
   sim+=(--payload-file "$PAYLOAD")
