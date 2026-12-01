@@ -43,9 +43,9 @@ Generated 2026-11-30 from `tools/print_inspect.py` (full run) and the qroot-full
     - don't invert trunk_lower with the pack in
   - rb3_bracket: standoff thread gender, side-edge plugs, and the leftmost back port next to battery 1.
   - custom_board_tunnel: to be **replaced** by the straight custom-board plate, which isn't designed yet. Space: 90 mm long, 108 wide at the front with a 35 × 34 notch for battery 1, 40–45 mm of component height, dropped in before trunk_upper. It also carries the two step-down converters (~100 g).
-- **Head (`3_head`): final, printed 2026-11-27.** The printed STLs are byte-identical to the current export, including the speaker-dock rail. Fixed geometry: the head P2/P3 items below are now things to check on the printed part, not changes to make.
+- **Head (`3_head`): final. The shell and base were printed 2026-11-27; the two horns and the neck shaft are still to print.** The printed STLs are byte-identical to the current export, including the speaker-dock rail. Fixed geometry: the head P2/P3 items below are now things to check on the printed part, not changes to make.
   - Check: the 12 sideways M3 inserts hold, the screws into the crown inserts can be driven, the horns slide and click (0.12 mm at the click), and no edges have chipped.
-  - Still unconfirmed: which stock head and expression parts are still printed (head_bot_sheet, caches, eyes, bulb, flash). The stock head, speaker stand and antenna holders are replaced.
+  - The stock head and expression parts are not needed (user, 2026-12-02).
 - **Leg tops (`4_leg_tops`): not final.**
   - P1 item 6: leg_pod_left wall 1.10 mm.
   - P2 item 6: no driver path to the cap screw.

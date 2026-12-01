@@ -29,14 +29,14 @@ Bambu Studio's auto-orient when slicing (`print_rotation` in `print_manifest.yam
 |---|---|---|
 | `1_body_stock/` | 15 unchanged upstream parts (feet, knee sheets, spacers, roll-to-pitch, roll_motor_top, trunk_top, neck sheets, head_pitch_to_yaw, head_roll_mount), byte-identical to `upstream/Open_Duck_Mini/print/`, plus the hip bearing parts `1x_trunk_bottom_6002z` and `2x_roll_motor_bottom_6002z` | final; hip parts printed and fitted |
 | `2_trunk/` | trunk_lower, trunk_upper, trunk_back_plate | final, printed |
-| `3_head/` | head_d455, head_base_d455, head_horn_left/right_d455 (with the speaker-dock rail; the stock speaker stand and antennas are gone), plus `1x_head_yaw_to_roll_6002z` (neck shaft into the head's 6002Z) | shell printed 2026-11-27; neck shaft to print |
-| `4_leg_tops/` | empty: the leg pods are not final | open |
-| `5_inside_electronics/` | rb3_bracket, fan_holder, battery2_cradle, custom_board_tunnel | final (the tunnel is replaced once the custom-board plate is designed) |
+| `3_head/` | head_d455, head_base_d455, head_horn_left/right_d455 (with the speaker-dock rail; the stock speaker stand and antennas are gone), plus `1x_head_yaw_to_roll_6002z` (neck shaft into the head's 6002Z) | head shell and base printed 2026-11-27; **to print:** both horns and the neck shaft |
+| `4_leg_tops/` | empty: the leg pods are being fixed | open |
+| `5_inside_electronics/` | rb3_bracket, fan_holder, battery2_cradle, custom_board_tunnel | rb3_bracket printed 2026-12-02, fan_holder and tunnel printed; **to print:** battery2_cradle. The tunnel is replaced once the custom-board plate is designed (later) |
 
 Not in Design yet, and why:
 - `head_6002z` isn't used: the D455 head has its own 6002Z seat. The neck shaft part `1x_head_yaw_to_roll_6002z` is in `3_head/` and replaces the stock `head_yaw_to_roll`, whose Ø19.8 shaft doesn't fit a 6002Z.
 - **Stock parts the new trunk replaces:** `body_front`, `body_back`, `body_middle_bottom`, `body_middle_top`.
-- **Stock head and expression parts** (`head`, `head_bot_sheet`, `left/right_cache`, eyes, antenna holders, bulb, flash parts, speaker parts) and `battery_pack_lid`: whether the D455 head and the new trunk replace them is still to be confirmed.
+- **Stock head and expression parts: not needed** (user, 2026-12-02): `head`, `head_bot_sheet`, `left/right_cache`, eyes, antenna holders, bulb, flash parts and speaker parts. The D455 head and its speaker dock replace them. `battery_pack_lid` isn't needed either: the trunk's back plate closes the battery bay.
 
 Not copied because of size or vendor origin (still in `cad/rb3_realsense/`): the 240 MB
 `onshape/*.step`, the RB3/D455 vendor models in `sources/`, and `cad-fit-check/*.brep`.

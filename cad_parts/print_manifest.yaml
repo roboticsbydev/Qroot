@@ -148,6 +148,7 @@ parts:
     rotation_source: 'designer: as assembled, base down; walls, arms and prongs vertical, no supports'
     print_copies:
     - Design/5_inside_electronics/battery2_cradle.stl
+    status: 'final, to print'
     loads: battery 2 (178 g, upright) in it; a fall puts the pack on the front lips (forward) or the back wall bearing
       pad (backward, onto the skeleton)
     features:
@@ -192,6 +193,7 @@ parts:
     rotation_source: bambu studio auto-orient
     print_copies:
     - Design/5_inside_electronics/rb3_bracket.stl
+    printed: '2026-12-02 (real-RB3 version): fixed geometry, don''t change this part'
   source_trunk_top_cad:
     file: 03_qroot_custom/curvy_trunk/source_trunk_top_cad.stl
     group: curvy_trunk
@@ -247,7 +249,7 @@ parts:
     group: d455_head
     print_copies:
     - Design/3_head/head_horn_left_d455.stl
-    printed: '2026-11-27, from qroot_head_stl.zip (identical to this export): fixed geometry, don''t change this part'
+    status: 'final, to print (not printed with the head shell on 2026-11-27)'
     print_rotation: [-0.0, -0.0, 0.0]
     rotation_source: bambu studio auto-orient
   head_horn_right_d455:
@@ -255,7 +257,7 @@ parts:
     group: d455_head
     print_copies:
     - Design/3_head/head_horn_right_d455.stl
-    printed: '2026-11-27, from qroot_head_stl.zip (identical to this export): fixed geometry, don''t change this part'
+    status: 'final, to print (not printed with the head shell on 2026-11-27)'
     print_rotation: [0.0, -0.0, -0.0]
     rotation_source: bambu studio auto-orient
   speaker_dock_test_slider:
