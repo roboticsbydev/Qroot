@@ -35,6 +35,16 @@ Fixes (left frame; right is the mirror)
 4. P3 pod knife edge: the tongue at the pod's bottom (y 120..dome, z -96..-92, x -41..-19) tapered to
    0.1..0.4 mm. TONGUE_FILL: its inner face (y 120) is thickened inward by TONGUE_FILL, so the tip is a
    flat land; outside shape unchanged.
+6. Hip-pitch clearance (full review 2026-12-02): the pod's inner wall (x -38..7, y 103..111, z 6..43)
+   touched the stock left_roll_to_pitch bracket (outer top-front corner, about (4, 110, 14)) at
+   neutral, and grazed it over the whole hip-pitch swing. The pod rides the hip-pitch output (MJCF
+   left_hip_pitch: axis -y through (-35.06, 109.15, -0.07), range -70..+30 deg = -30..+70 about +y);
+   the bracket stays with the hip roll. bracket_relief(): the bracket's outboard part (y > 80), grown
+   RELIEF_GROW in 14 directions, swept over the relative range in 2.5 deg steps, cut from the pod
+   below y RELIEF_Y_MAX only (mount bosses start at y 112, the fit-tested pin at 120.5). Measured gap
+   afterwards: >= 1.00 mm over the full range (3.4 mm at -30 deg); about 834 mm3 removed. The right pod
+   is the mirror; the right joint has the same range about +y, so it gets the same clearance.
+   Needs cad_parts/04_reference_assembly (design machine), like make_d455_head.py.
 5. Housekeeping: STL exported finer (LinearDeflection STL_DEFL) so the volume matches the STEP; the
    *_print.stl copies are the same rigid transform as the user's originals (worked out from the archived
    STL/_print.stl pair), checked point-for-point.
@@ -71,6 +81,15 @@ SEAT_Y = 121.3  # pod/cap seat plane
 CAP_LAND = 1.25  # flat land left on the cap rim (>= 0.8; >= 1.2 clears the checker's wedge rule)
 TONGUE_FILL = 1.3  # inward thickening of the pod's bottom tongue
 STL_DEFL, STL_ANG = 0.02, 0.2
+
+# 6. hip-pitch clearance to the stock left_roll_to_pitch bracket
+REF = CAD / "04_reference_assembly" / "jero_rb3_d455_lipo_design_reference.FCStd"
+BRACKET = "left_roll_to_pitch"
+PITCH_AXIS = App.Vector(-35.06, 109.15, -0.07)  # left_hip_pitch anchor (trunk frame, mm); rotation about +y
+PITCH_REL = (-70.0, 30.0)  # bracket relative to the pod, deg about +y (pod: -30..+70)
+RELIEF_GROW = 1.5  # 14-direction grow; gives >= 1.0 mm true gap
+RELIEF_Y_MAX = 111.1  # never cut at or beyond the mount bosses (y 112+) and the pin (120.5+)
+MIN_GAP = 0.95
 
 R_LEFT = np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]], float)  # user's print copy: x'=x, y'=z, z'=-y
 R_RIGHT = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], float)
@@ -140,6 +159,51 @@ def fix_pod(pod):
     return out
 
 
+def load_bracket():
+    doc = App.openDocument(str(REF))
+    try:
+        found = [o.Shape.copy() for o in doc.Objects if o.Label == BRACKET]
+    finally:
+        App.closeDocument(doc.Name)
+    assert len(found) == 1, f"{BRACKET}: {len(found)} found in the reference"
+    return found[0]
+
+
+def bracket_relief(pod, bracket):
+    import itertools
+
+    crop = bracket.common(box(-45, 35, 80, 112, -20, 20))
+    dirs = [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)]
+    dirs += [tuple(s / 3 ** 0.5 for s in d) for d in itertools.product((1, -1), repeat=3)]
+    grown = []
+    for d in dirs:
+        c = crop.copy()
+        c.translate(App.Vector(*(RELIEF_GROW * x for x in d)))
+        grown.append(c)
+    grown = crop.fuse(grown).removeSplitter()
+    sweep = None
+    n = int(round((PITCH_REL[1] - PITCH_REL[0]) / 2.5))
+    for i in range(n + 1):
+        c = grown.copy()
+        c.rotate(PITCH_AXIS, App.Vector(0, 1, 0), PITCH_REL[0] + 2.5 * i)
+        sweep = c if sweep is None else sweep.fuse(c)
+    tool = sweep.removeSplitter().common(box(-100, 100, 80, RELIEF_Y_MAX, -100, 100))
+    out = pod.cut(tool)
+    # the boolean also returns zero-volume leftovers; keep the real body
+    real = [s for s in out.Solids if s.Volume > 1.0]
+    assert len(real) == 1 and real[0].isValid(), f"relief: {[round(s.Volume, 2) for s in out.Solids]}"
+    return real[0]
+
+
+def pitch_gaps(pod, bracket, angles=(-30, 0, 35, 70)):
+    gaps = {}
+    for a in angles:  # pod rotation about +y (left hip pitch -70..+30 about -y)
+        m = pod.copy()
+        m.rotate(PITCH_AXIS, App.Vector(0, 1, 0), a)
+        gaps[a] = round(m.distToShape(bracket)[0], 2)
+    return gaps
+
+
 def fix_cap(cap):
     y = SEAT_Y + CAP_LAND
     wires = cap.slice(App.Vector(0, 1, 0), y)
@@ -197,6 +261,12 @@ def main():
     pod0 = read_step(ARCH / "leg_pod_left.step")
     cap0 = read_step(ARCH / "leg_pod_cap_left.step")
     pod, cap = fix_pod(pod0), fix_cap(cap0)
+    bracket = load_bracket()
+    before = pod.Volume
+    pod = bracket_relief(pod, bracket)
+    gaps = pitch_gaps(pod, bracket)
+    print(f"hip-pitch relief: removed {before - pod.Volume:.1f} mm3; gap to {BRACKET} by angle {gaps}")
+    assert min(gaps.values()) >= MIN_GAP, f"hip-pitch clearance {gaps}"
 
     # frozen fit-tested region (pin, slot, hole, catch pocket, spigot) must be identical
     frozen = cyl_y(POCKET_R - 0.1, POCKET_FLOOR_Y - 0.6, 130)

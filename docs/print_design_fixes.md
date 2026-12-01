@@ -27,6 +27,41 @@ Generated 2026-11-30 from `tools/print_inspect.py` (full run) and the qroot-full
 
 ---
 
+## Full review 2026-12-02 (latest): print batch and test fit
+
+The full checker run and the visual review are in `docs/print_inspection.md`, under `## Visual review (2026-12-02)`. The parts in **bold** are in the print batch `cad_parts/qroot_print_batch_2026-12-02.zip`. Everything else is printed, and the items on it are test-fit checks.
+
+**P1: decide before printing**
+
+1. **head_horn_left/right_d455: the tip prints as one extrusion line.** The section goes 22 → 9 → 2.3 mm² at print z 70–76, generator point (−9, 78) in `HORN_UP`.
+   - End the blade in a ≥ 3 mm flat or a ≥ r1.5 round at about z 74–75.
+   - Fillet the 4 blade-root corners at (62, 101, 203), (72, 102, 202) and (72, 103, 203) to 1.5–2 mm. That touches only the horn, so it still fits the printed shell.
+   - The alternative is to print as is and accept a ragged, fragile tip.
+2. **leg_pod / leg_pod_cap, orientation.** Flip both 180° about X: open face on the bed, manifest `[90, 0, 0]`. That hides all supports, gives 6.6 / 11 cm² of bed contact, and prints the pin tip-up as in the fit test. The cost is ~3× the support inside the pod's hidden cavity. The user's call.
+3. **leg_pod clearance to the stock left/right_roll_to_pitch bracket: FIXED (2026-12-02).** The pod touched the bracket at neutral (0.0 mm at (4, ±110, 14)) and grazed it over the whole hip-pitch swing. `source_fix_leg_pods.py` fix 6 cuts the bracket's swept envelope plus 1.5 mm from the pod below y 111.1 (834 mm³). Measured gap is now ≥ 1.00 mm from −30° to +70°, on both sides. The pin, mount bosses and print copies are unchanged; 0 FAIL. Side effect: a 0.30 mm knife edge on the hidden inner wall at the cut (4, ±110, 20); deburr it.
+4. **battery2_cradle: battery 2 can lift out (17–19 mm to the roof).** Either add a 17–18 mm foam block on the pack top (no reprint), or a strap or bar across the top of the cradle.
+
+**P2: optional design tweaks (cheap, before printing)**
+- battery2_cradle: crush-rib interference 0.25 → ~0.1 mm per side (a swollen pack still fits), and `ARM_GUSSET` 2 → 3 mm.
+- leg_pod_cap: an anti-rotation peg on the rim. The cap is held against twisting only by friction on the land.
+- head horn: a 0.4 mm lead-in chamfer at the dovetail mouth (elephant foot).
+
+**Test fit (printed or about to be)**
+- **Neck shaft:** 0.1 mm/side in the 6002Z. Sand the supported underside; never press the bearing on. Confirm the roll-servo coupling holds the head in x (1.3 mm of float), or add a washer.
+- **Head:**
+  - Crown inserts take head_roll_mount with M3×6–8 driven from below, **before** head_base_d455.
+  - Ream the sideways insert pockets with a 4.0 mm drill.
+  - Slide one horn on the printed rail before printing the pair.
+- **Trunk:**
+  - back-plate click pull-off force
+  - rb3_bracket against battery 1 (0.2 mm)
+  - whether the six M3×5 bottom out in the 3.2 mm pockets
+  - battery 1's side play (a foam shim helps)
+  - battery 2 leads: 200–220 mm extensions, routed inboard of the seam tabs
+- **Leg pods:**
+  - What grips the M3 in the stock sheet's d3.2 through-holes: a nut on the inboard face, or a thread-forming screw. Use M3×10–12.
+  - The snap pin catches by 0.15 mm with about 5 % slot strain, so print spare caps.
+
 ## Open items (2026-12-01): what keeps each group out of `cad_parts/Design/`
 
 `Design/` is sorted as `1_body_stock`, `2_trunk`, `3_head`, `4_leg_tops`, `5_inside_electronics`. See `cad_parts/README.md`.
