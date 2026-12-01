@@ -42,7 +42,7 @@ Pi it installs the board shims, and requires `--imu mpu6050`. Force it with `--b
 ## Setup (on the RB3, Ubuntu)
 
 ```bash
-git clone https://github.com/dev-ansh-r/Qroot ~/Qroot
+git clone -b rb3gen2 https://github.com/roboticsbydev/Qroot ~/Qroot
 ~/Qroot/robot/setup_rb3.sh          # packages, Python env, runtime @376de65, policy, key, Bluetooth, udev
 # log out and back in (new groups: dialout, i2c, input)
 ```

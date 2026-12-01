@@ -27,7 +27,11 @@ import numpy as np
 HOME = Path.home()
 REPO = Path(__file__).resolve().parents[1]
 RUNTIMES = [HOME / "Open_Duck_Mini_Runtime", REPO / "upstream" / "Open_Duck_Mini_Runtime"]  # Pi image, submodule
-POLICIES = [HOME / "BEST_WALK_ONNX_2.onnx", REPO / "upstream" / "Open_Duck_Mini" / "BEST_WALK_ONNX_2.onnx"]
+POLICIES = [  # same order as robot/qroot_walk.py: the deployed policy first
+    HOME / "jero_policy.onnx",
+    HOME / "BEST_WALK_ONNX_2.onnx",
+    REPO / "upstream" / "Open_Duck_Mini" / "BEST_WALK_ONNX_2.onnx",
+]
 
 # Joint order and init pose: upstream mini_bdx_runtime/rustypot_position_hwi.py (HWI.joints / init_pos).
 INIT_POS = np.array(
