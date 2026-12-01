@@ -27,6 +27,7 @@ dependencies = [
     "pygame>=2.6.1",
     "tensorflow>=2.18.0",      # ONNX export of checkpoints (upstream export_onnx.py)
     "tf2onnx>=1.16.1",
+    "tensorboard>=2.18.0",     # docs/training_handoff.md: monitor with tensorboard
     "framesviewer>=1.0.2",
 ]
 
