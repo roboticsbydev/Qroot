@@ -130,7 +130,7 @@ It reports a fall when the trunk tilts past 60°.
 **Baseline today** (the upstream `BEST_WALK_ONNX_2` policy on the Qroot v2 model):
 - with no pushes, it passes
 - at 0.3 m/s pushes, seeds 0–7: 7 of 8 with contacts zeroed, 2 of 8 with sim contacts; the stock robot (`--servo sts3215`, no payload) 7 of 8
-- seeds 0–15: 9 of 16 zeroed, 8 of 16 sim contacts, stock 15 of 16 (failures: zeroed 5 8 9 11 12 13 14; sim contacts 1 2 4 5 6 7 9 11; stock 4)
+- seeds 0–15 (on a Mac; the same zeroed test on the A100 gave 8 of 16, see `training/policies/2026-12-02/README.md`): 9 of 16 zeroed, 8 of 16 sim contacts, stock 15 of 16 (failures: zeroed 5 8 9 11 12 13 14; sim contacts 1 2 4 5 6 7 9 11; stock 4)
 - measured 2026-12-02 on the payload with the leg pods (3.150 kg), in the pinned environment (§4.1), CPU MuJoCo 3.3.5; the runs are deterministic per seed. The earlier figures (4 of 8 sim contacts, stock 8 of 8) came from an unrecorded library set.
 
 That gap is what the retrain has to close.
