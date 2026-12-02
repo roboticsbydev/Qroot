@@ -79,29 +79,6 @@ def trunk_bottom():
     return s
 
 
-def recut_neck_seat(s, dx=0.0, cy=0.0, cz=129.1, past_lip=0.0):
-    # Neck seat, axis X at (y 0, z 129.1). Old: lip x -30..-28.1 (D28 hole), pocket D32.2 to -21.
-    # Space outside the lip is clear, so the old lip is cut away and rebuilt 2 mm further out.
-    # remove old lip (ends on its top plane). r16.15 not 16.1: a true r16.1 cylinder grazes the faceted
-    # r16.1 wall within 0.01 mm and leaves non-manifold slivers; 0.05 mm extra is a clean step instead.
-    # past_lip: on head_face_draft, stopping exactly on the old lip-top plane leaves a zero-thickness
-    # edge ring at the old D28 hole, so that mesh cuts 0.1 mm past it.
-    s = s.cut(cyl(16.15, dx - 30.1, dx - 28.1 + past_lip, X, cy, cz))
-    s = s.fuse(tube(14.0, 19.0, dx - 32.0, dx - 30.1, X, cy, cz))   # new 1.9 mm lip, D28 hole
-    s = s.fuse(tube(16.1, 19.0, dx - 30.2, dx - 29.5, X, cy, cz))   # sleeve bonding new lip to old wall
-    return s
-
-
-def head():
-    return recut_neck_seat(load_solid("head"))
-
-
-def head_face_draft():
-    # Qroot's D455 head draft (cad/rb3_realsense/build_head_draft.py) carries the same neck seat,
-    # shifted to lip x -49..-47.1, axis (y 0.1, z 193.9). head_floor/d455_cradle drafts are clear of the new lip.
-    return recut_neck_seat(load_solid("head_face_draft", HERE.parent / "03_qroot_custom"), dx=-19.0, cy=0.1, cz=193.9, past_lip=0.1)
-
-
 def head_yaw_to_roll():
     # Neck shaft, axis X at (y 0, z 129.1). Old: D19.8 x -27..-20 (chamfered tip), flange from -20.
     s = load_solid("head_yaw_to_roll")
@@ -113,6 +90,6 @@ def head_yaw_to_roll():
 
 if __name__ == "__main__":
     only = set(sys.argv[1:])
-    for fn in (roll_motor_bottom, head_yaw_to_roll, trunk_bottom, head, head_face_draft):
+    for fn in (roll_motor_bottom, head_yaw_to_roll, trunk_bottom):
         if not only or fn.__name__ in only:
             save(fn.__name__, fn())

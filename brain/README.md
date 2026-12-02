@@ -4,10 +4,11 @@ Runs on the Jetson Orin Nano Super (or any laptop) and drives Qroot through the 
 
 ```bash
 pip install -e ../qroot_link
-mkdir -p ~/.config/jero && scp bdxv2@jero.local:.config/jero/link.key ~/.config/jero/
-python teleop.py jero.local                      # keyboard, works over SSH
-python follow.py jero.local --camera 0 --dry-run # print commands only
-python follow.py jero.local --camera 0 --show    # drive
+# <robot-ip>: run `hostname -I` on the robot
+mkdir -p ~/.config/qroot && scp <user>@<robot-ip>:.config/qroot/link.key ~/.config/qroot/
+python teleop.py <robot-ip>                      # keyboard, works over SSH
+python follow.py <robot-ip> --camera 0 --dry-run # print commands only
+python follow.py <robot-ip> --camera 0 --show    # drive
 ```
 
 | File | What |

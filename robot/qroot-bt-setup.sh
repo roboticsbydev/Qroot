@@ -6,7 +6,7 @@
 #    pairing key still authenticates and encrypts the link. To pair a NEW device: btmgmt ssp on.
 # btmgmt hangs without a terminal, so each call gets a pseudo-terminal (script) and a time limit.
 # bluetoothd re-enables SSP when it initialises the adapter: retry until the settings stick.
-# Installed by robot/setup_pi.sh as /usr/local/bin/jero-bt-setup (jero-bt-connectable.service).
+# Installed by robot/setup_pi.sh as /usr/local/bin/qroot-bt-setup (qroot-bt-connectable.service).
 
 bt() {
   timeout 8 script -qec "btmgmt $*" /dev/null </dev/null 2>/dev/null | tr -d '\r'

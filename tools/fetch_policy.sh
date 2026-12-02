@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Download the pinned upstream walking policy without cloning the 170 MB Open_Duck_Mini repo.
+# Download the pinned upstream walking policy without cloning the 170 MB upstream repo.
 #   tools/fetch_policy.sh [dest_dir]
 set -euo pipefail
 DEST="${1:-$HOME}"

@@ -27,6 +27,41 @@ Generated 2026-11-30 from `tools/print_inspect.py` (full run) and the qroot-full
 
 ---
 
+## Full review 2026-12-02 (latest): print batch and test fit
+
+The full checker run and the visual review are in `docs/print_inspection.md`, under `## Visual review (2026-12-02)`. The parts in **bold** are in the print batch `cad_parts/qroot_print_batch_2026-12-02.zip`. Everything else is printed, and the items on it are test-fit checks.
+
+**P1: decide before printing**
+
+1. **head_horn_left/right_d455: the tip prints as one extrusion line.** The section goes 22 → 9 → 2.3 mm² at print z 70–76, generator point (−9, 78) in `HORN_UP`.
+   - End the blade in a ≥ 3 mm flat or a ≥ r1.5 round at about z 74–75.
+   - Fillet the 4 blade-root corners at (62, 101, 203), (72, 102, 202) and (72, 103, 203) to 1.5–2 mm. That touches only the horn, so it still fits the printed shell.
+   - The alternative is to print as is and accept a ragged, fragile tip.
+2. **leg_pod / leg_pod_cap, orientation.** Flip both 180° about X: open face on the bed, manifest `[90, 0, 0]`. That hides all supports, gives 6.6 / 11 cm² of bed contact, and prints the pin tip-up as in the fit test. The cost is ~3× the support inside the pod's hidden cavity. The user's call.
+3. **leg_pod clearance to the stock left/right_roll_to_pitch bracket: FIXED (2026-12-02).** The pod touched the bracket at neutral (0.0 mm at (4, ±110, 14)) and grazed it over the whole hip-pitch swing. `source_fix_leg_pods.py` fix 6 cuts the bracket's swept envelope plus 1.5 mm from the pod below y 111.1 (834 mm³). Measured gap is now ≥ 1.00 mm from −30° to +70°, on both sides. The pin, mount bosses and print copies are unchanged; 0 FAIL. Side effect: a 0.30 mm knife edge on the hidden inner wall at the cut (4, ±110, 20); deburr it.
+4. **battery2_cradle: battery 2 can lift out (17–19 mm to the roof).** Either add a 17–18 mm foam block on the pack top (no reprint), or a strap or bar across the top of the cradle.
+
+**P2: optional design tweaks (cheap, before printing)**
+- battery2_cradle: crush-rib interference 0.25 → ~0.1 mm per side (a swollen pack still fits), and `ARM_GUSSET` 2 → 3 mm.
+- leg_pod_cap: an anti-rotation peg on the rim. The cap is held against twisting only by friction on the land.
+- head horn: a 0.4 mm lead-in chamfer at the dovetail mouth (elephant foot).
+
+**Test fit (printed or about to be)**
+- **Neck shaft:** 0.1 mm/side in the 6002Z. Sand the supported underside; never press the bearing on. Confirm the roll-servo coupling holds the head in x (1.3 mm of float), or add a washer.
+- **Head:**
+  - Crown inserts take head_roll_mount with M3×6–8 driven from below, **before** head_base_d455.
+  - Ream the sideways insert pockets with a 4.0 mm drill.
+  - Slide one horn on the printed rail before printing the pair.
+- **Trunk:**
+  - back-plate click pull-off force
+  - rb3_bracket against battery 1 (0.2 mm)
+  - whether the six M3×5 bottom out in the 3.2 mm pockets
+  - battery 1's side play (a foam shim helps)
+  - battery 2 leads: 200–220 mm extensions, routed inboard of the seam tabs
+- **Leg pods:**
+  - What grips the M3 in the stock sheet's d3.2 through-holes: a nut on the inboard face, or a thread-forming screw. Use M3×10–12.
+  - The snap pin catches by 0.15 mm with about 5 % slot strain, so print spare caps.
+
 ## Open items (2026-12-01): what keeps each group out of `cad_parts/Design/`
 
 `Design/` is sorted as `1_body_stock`, `2_trunk`, `3_head`, `4_leg_tops`, `5_inside_electronics`. See `cad_parts/README.md`.
@@ -46,11 +81,17 @@ Generated 2026-11-30 from `tools/print_inspect.py` (full run) and the qroot-full
 - **Head (`3_head`): final. The shell and base were printed 2026-11-27; the two horns and the neck shaft are still to print.** The printed STLs are byte-identical to the current export, including the speaker-dock rail. Fixed geometry: the head P2/P3 items below are now things to check on the printed part, not changes to make.
   - Check: the 12 sideways M3 inserts hold, the screws into the crown inserts can be driven, the horns slide and click (0.12 mm at the click), and no edges have chipped.
   - The stock head and expression parts are not needed (user, 2026-12-02).
-- **Leg tops (`4_leg_tops`): not final.**
-  - P1 item 6: leg_pod_left wall 1.10 mm.
-  - P2 item 6: no driver path to the cap screw.
-  - P3 cap knife edges down to 0.05 mm.
-  - Stale `leg_pod_cap_*_print.stl`.
+- **Leg tops (`4_leg_tops`): final 2026-12-02, to print.** Fixed by `curvy_leg_pod/source_fix_leg_pods.py`, which starts from the originals archived in `archive/old_leg_pod_2026-12-02/`. Print check: 0 FAIL.
+  - **P1-6:** pocket floor 1.10 → 2.50 mm.
+  - **P3:** the pod tongue edge goes from ~0 to a 1.30 mm land, and the cap rim from 0.10 mm to a 1.25 mm land. The 0.25 mm sliver between the pocket and the counterbores is removed, which opens 3.2 mm windows.
+  - **P2-6 is not a screw:** it's the pod's barbed d5 snap pin into a catch pocket in the cap. There's nothing to drive, so no tunnel was cut.
+  - The pin, slot, catch pocket, spigot and M3 feet are unchanged versus the fit-tested originals. Left and right are exact mirrors. Print copies are fresh.
+  - **Mounting:** each pod screws (2× M3 socket head) to the knee_to_ankle sheet on the hip-pitch horn, before the cap goes on. The cap then presses on until the pin clicks.
+  - **Check in the test print:**
+    - The barb catches by only 0.15 mm on radius, and it sits in layers 1–3 in your orientation (elephant's foot).
+    - The cap rim trim leaves a 2.9–5 mm strip of the pod's seat showing.
+    - Use a brim on the caps: the dome apex is the only bed contact.
+  - **Design copies** are your print orientation, outer face down. The manifest's `print_rotation` is the opposite flip, so its overhang numbers don't describe your copies.
 - **Body bearing parts (6002Z):**
   - Hip: `trunk_bottom_6002z` and 2× `roll_motor_bottom_6002z` are **printed, fitted and good** (user, 2026-12-01), and in `1_body_stock`. P1 item 4 is closed by the real part.
   - `head_6002z` is **not used**: the printed D455 head has its own 6002Z seat. P1 item 5 is dropped.

@@ -7,7 +7,7 @@ ls /dev/input/js0
 python tools/pad_test.py        # optional: move the sticks, see what the walk receives (20 s)
 ```
 
-Start the walk (it waits for the pad, finds the Pico, raises the walk's priority, logs to `~/jero-logs/`):
+Start the walk (it waits for the pad, finds the Pico, raises the walk's priority, logs to `~/qroot-logs/`):
 
 ```bash
 robot/qroot.sh

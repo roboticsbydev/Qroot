@@ -134,9 +134,9 @@ def test_receiver_estop_callback():
 def test_client_to_udp_receiver_loopback():
     rx = UdpReceiver(bind="127.0.0.1", port=0, key=KEY)
     try:
-        with QrootClient("127.0.0.1", rx.port, key=KEY, rate_hz=50) as duck:
-            duck.drive(vx=0.08, wz=-0.3)
-            duck.press("B")
+        with QrootClient("127.0.0.1", rx.port, key=KEY, rate_hz=50) as robot:
+            robot.drive(vx=0.08, wz=-0.3)
+            robot.press("B")
             deadline = time.time() + 2
             seen_b = False
             while time.time() < deadline:

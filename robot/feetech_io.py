@@ -302,8 +302,13 @@ def _open_transport(port: str) -> SerialTransport:
         raise
 
 
+def _env_var(name: str, default: str | None = None) -> str | None:
+    """QROOT_<name> from the environment; the old JERO_<name> still works."""
+    return os.environ.get(f"QROOT_{name}", os.environ.get(f"JERO_{name}", default))
+
+
 def open_bus(port: str, baudrate: int = 1000000) -> FeetechIO:
-    timeout_ms = float(os.environ.get("JERO_BUS_TIMEOUT_MS", "25"))
+    timeout_ms = float(_env_var("BUS_TIMEOUT_MS", "25"))
     return FeetechIO(
         _open_transport(port),
         timeout_s=timeout_ms / 1000.0,

@@ -26,12 +26,10 @@ cad_parts/01_printed_parts_upstream/
 cad_parts/02_mods_upstream/
 cad_parts/04_reference_assembly/
 cad_parts/archive/
-cad_parts/05_bearing_6002z/head_6002z.step
-cad_parts/05_bearing_6002z/head_face_draft_6002z.step
 *.bundle
 *.zip
-!cad_parts/05_bearing_6002z/bambu_hip_6002z.zip
 Claude outputs/
 .event-slides-build/
 result.json
 session.md
+event-slides/

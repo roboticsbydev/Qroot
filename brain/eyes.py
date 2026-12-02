@@ -5,16 +5,16 @@ Open http://<robot>:8080 in any browser on the same network (laptop on a project
 colour with the nearest person/object boxed and its distance, depth heatmap, a top-down radar and
 the numbers. Runs in its own environment (setup: robot/setup_vision.sh), next to the walk:
 
-    ~/.virtualenvs/jero-vision/bin/python ~/Qroot/brain/eyes.py              # camera -> dashboard
-    ~/.virtualenvs/jero-vision/bin/python ~/Qroot/brain/eyes.py --fake       # no camera: test scene
-    ~/.virtualenvs/jero-vision/bin/python ~/Qroot/brain/eyes.py --follow     # + head turns to the nearest target
-    ~/.virtualenvs/jero-vision/bin/python ~/Qroot/brain/eyes.py --follow --dry-run   # log head commands only
+    ~/.virtualenvs/qroot-vision/bin/python ~/Qroot/brain/eyes.py              # camera -> dashboard
+    ~/.virtualenvs/qroot-vision/bin/python ~/Qroot/brain/eyes.py --fake       # no camera: test scene
+    ~/.virtualenvs/qroot-vision/bin/python ~/Qroot/brain/eyes.py --follow     # + head turns to the nearest target
+    ~/.virtualenvs/qroot-vision/bin/python ~/Qroot/brain/eyes.py --follow --dry-run   # log head commands only
 
 --follow sends head poses over the Qroot link (the walk must run with the link on and be unpaused);
 the walk keeps balancing, vision only moves the head.
 
 Commands card: the page's buttons (capture image, say hi, dance, stop) POST /api/command. Capture is
-done here (3-2-1 on the feed, saved to ~/jero-photos/); the others go to brain/show.py, which speaks
+done here (3-2-1 on the feed, saved to ~/qroot-photos/); the others go to brain/show.py, which speaks
 and moves the robot and posts what Qroot said back (/api/say, robot only, brain/show_api.py).
 Path card: the walk sends commanded velocity + gyro yaw rate over UDP (robot/telemetry.py, port
 5006); the dashboard integrates it into the covered path (an estimate: commands, not measured steps).
@@ -288,7 +288,7 @@ class Events:
             return [e for e in self.items if e["id"] > after]
 
 
-PHOTO_NAME = re.compile(r"^jero-\d{8}-\d{6}(-\d+)?\.jpg$")
+PHOTO_NAME = re.compile(r"^qroot-\d{8}-\d{6}(-\d+)?\.jpg$")
 EVENT_KINDS = ("say", "caption", "mode", "photo")
 COMMANDS = ("capture", "hi", "dance", "stop")  # the page's buttons; anyone viewing may press them
 
@@ -379,7 +379,7 @@ class Eyes:
     ):
         self.source, self.rotate, self.follow, self.client = source, rotate, follow, client
         self.k = source.k.rotated_180() if rotate == 180 else source.k
-        self.photos_dir = Path(photos_dir or Path.home() / "jero-photos")
+        self.photos_dir = Path(photos_dir or Path.home() / "qroot-photos")
         self.path, self.clock = path or PathTracker(), clock
         self.events = Events()
         self.cond = threading.Condition()
@@ -482,7 +482,7 @@ class Eyes:
         import cv2
 
         self.photos_dir.mkdir(parents=True, exist_ok=True)
-        stem = time.strftime("jero-%Y%m%d-%H%M%S")
+        stem = time.strftime("qroot-%Y%m%d-%H%M%S")
         name, k = f"{stem}.jpg", 1
         while (self.photos_dir / name).exists():
             name, k = f"{stem}-{k}.jpg", k + 1
@@ -492,7 +492,7 @@ class Eyes:
     def photos(self, limit: int = 24) -> list:
         if not self.photos_dir.is_dir():
             return []
-        files = sorted((f for f in self.photos_dir.glob("jero-*.jpg") if PHOTO_NAME.match(f.name)), reverse=True)
+        files = sorted((f for f in self.photos_dir.glob("qroot-*.jpg") if PHOTO_NAME.match(f.name)), reverse=True)
         return [{"name": f.name, "url": f"/photos/{f.name}"} for f in files[:limit]]
 
     def run(self):
@@ -666,11 +666,11 @@ def main() -> int:
     p.add_argument("--dry-run", action="store_true", help="--follow: log head commands, don't send them")
     p.add_argument("--telemetry-port", type=int, default=5006, help="walk telemetry (UDP) for the path card")
     p.add_argument("--path-scale", type=float, default=1.0, help="path card: real speed / commanded speed")
-    p.add_argument("--photos", default=str(Path.home() / "jero-photos"), help="where photos are saved")
+    p.add_argument("--photos", default=str(Path.home() / "qroot-photos"), help="where photos are saved")
     p.add_argument("--allow-remote", action="store_true", help="accept show actions (POST) from other machines")
     p.add_argument("--host", default="127.0.0.1", help="robot running qroot_walk.py with the link on")
     p.add_argument("--port", type=int, default=5005)
-    p.add_argument("--key", default=os.path.expanduser("~/.config/jero/link.key"))
+    p.add_argument("--key", default=os.path.expanduser("~/.config/qroot/link.key"))
     args = p.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 

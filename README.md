@@ -57,9 +57,8 @@ Qroot is the first robot on the stack.
 - **14 bus servos:** Feetech STS3215, on one bus.
 - **Speech:** recognition and text-to-speech on the board.
 
-A few names on the robot keep its earlier name, Jero, so an installed robot keeps working: `~/.config/jero`
-(link key, calibration, ElevenLabs key), `~/.cache/jero`, `/dev/jero-servo`, the `jero-walk` and
-`jero-bt-connectable` services, and the `JERO_*` environment variables.
+A robot set up under the earlier name (Jero) moves to the `qroot` names when `robot/setup_rb3.sh` runs
+again after a `git pull` (see [docs/rb3gen2.md](docs/rb3gen2.md#setup-on-the-rb3-ubuntu)).
 
 ## Every model runs on the robot
 
@@ -181,7 +180,7 @@ qroot_link/     pip package: UDP + HMAC command protocol, client and receiver
 training/      GPU server: set up, train, watch in MuJoCo, deploy a policy
 tools/         pose, bus and IMU tests, dry run, e-stop, pad test, servo configuration
 cad_parts/     printable parts for the new design: D455 head, leg pods, trunk top, 6002Z bearing parts
-upstream/      pinned git submodules (read-only)
+upstream/      pinned git submodules (read-only): the upstream robot, runtime and training code, see NOTICE
 tests/         hardware-free tests
 ```
 

@@ -14,6 +14,29 @@
 # groups.<name>.assembly: ordered [{part, insert: [dx,dy,dz] motion into place, travel mm, bench_screws}]
 #   each part is slid in along insert over travel, against the parts fitted before it
 groups:
+  curvy_leg_pod:
+    assembly:
+    - part: leg_pod_left
+      insert: [0, 0, 0]
+      travel: 0
+      bench_screws: true
+      note: 2x M3 socket head through the open pod face into the knee_to_ankle sheet, before the cap
+    - part: leg_pod_cap_left
+      insert: [0, -1, 0]
+      travel: 6
+      note: pressed on along the pin axis until the barbed pin clicks into the catch pocket
+    - part: leg_pod_right
+      insert: [0, 0, 0]
+      travel: 0
+      bench_screws: true
+    - part: leg_pod_cap_right
+      insert: [0, 1, 0]
+      travel: 6
+    intended_contacts:
+    - pair: [leg_pod_left, leg_pod_cap_left]
+      reason: 'snap pin barb (d5.5) in the cap''s d5.2 hole: 0.15 mm catch, fit-tested'
+    - pair: [leg_pod_right, leg_pod_cap_right]
+      reason: 'snap pin barb (d5.5) in the cap''s d5.2 hole: 0.15 mm catch, fit-tested'
   d455_head:
     reference:
       file: 04_reference_assembly/jero_rb3_d455_lipo_design_reference.FCStd
@@ -63,8 +86,8 @@ groups:
     - pair:
       - battery2_cradle
       - trunk_lower
-      reason: 'cradle base rests on the floor (z -25); its snap hooks (1.5 mm) ride over the front tongue tabs on the
-        way in and click under them'
+      reason: cradle base rests on the floor (z -25); its snap hooks (1.5 mm) ride over the front tongue tabs on
+        the way in and click under them
     assembly:
     - part: trunk_lower
       insert: [0, 0, 1]
@@ -74,9 +97,9 @@ groups:
       insert: [0, 0, -1]
       travel: 15
       note: bench, trunk_lower in the hand; dropped into the front-right nose, its two arms straddle the front tongue
-        tabs and the snap hooks click under them (the arms flex 1.0 mm inboard on the way down); battery 2 then goes
-        in from above (108 mm, crush ribs), 2 mm foam on its front face, leads out the top. trunk_lower then goes up
-        from below with the pack riding in it (checked clear for 220 mm)
+        tabs and the snap hooks click under them (the arms flex 1.0 mm inboard on the way down); battery 2 then
+        goes in from above (108 mm, crush ribs), 2 mm foam on its front face, leads out the top. trunk_lower then
+        goes up from below with the pack riding in it (checked clear for 220 mm)
     - part: trunk_upper
       insert: [0, 0, -1]
       travel: 20
@@ -116,31 +139,73 @@ parts:
   leg_pod_cap_left:
     file: 03_qroot_custom/curvy_leg_pod/leg_pod_cap_left.step
     group: curvy_leg_pod
-    print_rotation: [90, 0, 0]
-    rotation_source: matched to print copy
+    print_rotation: [-90, 0, 0]
+    rotation_source: 'confirmed: matches the user''s _print.stl copy exactly (outer face down)'
     print_copies:
     - 03_qroot_custom/curvy_leg_pod/leg_pod_cap_left_print.stl
+    - Design/4_leg_tops/leg_pod_cap_left.stl
+    status: final 2026-12-02 (source_fix_leg_pods.py), to print; Design copy = user print orientation (outer face
+      down)
+    features:
+    - at: [-35.1, 123.1, -20.4]
+      kind: snap pin seat
+      note: not a screw; d5.2 hole + blind d5.9 catch pocket (roof y 126.6) for the pod's slotted d5.0 pin (barb
+        d5.5); cap is pressed on along the pin axis, nothing to drive (source_fix_leg_pods.py)
   leg_pod_cap_right:
     file: 03_qroot_custom/curvy_leg_pod/leg_pod_cap_right.step
     group: curvy_leg_pod
-    print_rotation: [-90, 0, 0]
-    rotation_source: matched to print copy
+    print_rotation: [90, 0, 0]
+    rotation_source: 'confirmed: matches the user''s _print.stl copy exactly (outer face down)'
     print_copies:
     - 03_qroot_custom/curvy_leg_pod/leg_pod_cap_right_print.stl
+    - Design/4_leg_tops/leg_pod_cap_right.stl
+    status: final 2026-12-02 (source_fix_leg_pods.py), to print; Design copy = user print orientation (outer face
+      down)
+    features:
+    - at: [-35.1, -123.1, -20.4]
+      kind: snap pin seat
+      note: not a screw; d5.2 hole + blind d5.9 catch pocket (roof y -126.6) for the pod's slotted d5.0 pin (barb
+        d5.5); cap is pressed on along the pin axis, nothing to drive (source_fix_leg_pods.py)
   leg_pod_left:
     file: 03_qroot_custom/curvy_leg_pod/leg_pod_left.step
     group: curvy_leg_pod
-    print_rotation: [90, 0, 0]
-    rotation_source: matched to print copy
+    print_rotation: [-90, 0, 0]
+    rotation_source: 'confirmed: matches the user''s _print.stl copy exactly (outer face down)'
     print_copies:
     - 03_qroot_custom/curvy_leg_pod/leg_pod_left_print.stl
+    - Design/4_leg_tops/leg_pod_left.stl
+    status: final 2026-12-02 (source_fix_leg_pods.py), to print; Design copy = user print orientation (outer face
+      down)
+    features:
+    - at: [-35.1, 121.8, -20.4]
+      kind: cap snap pin + spigot pocket
+      note: slotted d5.0 pin with d5.5 barb in a d9 pocket for the cap's d8.4 spigot; fit-tested, unchanged
+    - at: [-43.1, 118.8, -20.4]
+      kind: M3 head counterbore
+      note: d6.5 counterbore (floor y 115.1) over the d3.5 M3 mounting hole, not an M5 insert
+    - at: [-27.1, 118.8, -20.4]
+      kind: M3 head counterbore
+      note: d6.5 counterbore (floor y 115.1) over the d3.5 M3 mounting hole, not an M5 insert
   leg_pod_right:
     file: 03_qroot_custom/curvy_leg_pod/leg_pod_right.step
     group: curvy_leg_pod
-    print_rotation: [-90, 0, 0]
-    rotation_source: matched to print copy
+    print_rotation: [90, 0, 0]
+    rotation_source: 'confirmed: matches the user''s _print.stl copy exactly (outer face down)'
     print_copies:
     - 03_qroot_custom/curvy_leg_pod/leg_pod_right_print.stl
+    - Design/4_leg_tops/leg_pod_right.stl
+    status: final 2026-12-02 (source_fix_leg_pods.py), to print; Design copy = user print orientation (outer face
+      down)
+    features:
+    - at: [-35.1, -121.8, -20.4]
+      kind: cap snap pin + spigot pocket
+      note: slotted d5.0 pin with d5.5 barb in a d9 pocket for the cap's d8.4 spigot; fit-tested, unchanged
+    - at: [-43.1, -118.8, -20.4]
+      kind: M3 head counterbore
+      note: d6.5 counterbore (floor y -115.1) over the d3.5 M3 mounting hole, not an M5 insert
+    - at: [-27.1, -118.8, -20.4]
+      kind: M3 head counterbore
+      note: d6.5 counterbore (floor y -115.1) over the d3.5 M3 mounting hole, not an M5 insert
   battery2_cradle:
     file: 03_qroot_custom/curvy_trunk/battery2_cradle.step
     group: curvy_trunk
@@ -148,13 +213,14 @@ parts:
     rotation_source: 'designer: as assembled, base down; walls, arms and prongs vertical, no supports'
     print_copies:
     - Design/5_inside_electronics/battery2_cradle.stl
-    status: 'final, to print'
+    status: final, to print
     loads: battery 2 (178 g, upright) in it; a fall puts the pack on the front lips (forward) or the back wall bearing
       pad (backward, onto the skeleton)
     features:
     - at: [24.0, -50.3, 46.2]
       kind: snap hook
-      note: TAB_HOOK right, x 20..28, 1.5 mm proud, 1.0 mm under trunk_lower's front tab (z 48); mirrored left at y +50.3
+      note: TAB_HOOK right, x 20..28, 1.5 mm proud, 1.0 mm under trunk_lower's front tab (z 48); mirrored left at
+        y +50.3
     - at: [24.0, -51.4, 52.7]
       kind: locating prongs
       note: TAB_PRONGS, fins at x 15.8..17.7 and 30.3..33.0 straddle the tab (x 18..30) with 0.3 mm; mirrored left
@@ -173,7 +239,7 @@ parts:
   custom_board_tunnel:
     file: 03_qroot_custom/curvy_trunk/custom_board_tunnel.step
     group: curvy_trunk
-    print_rotation: [0.0, 90.0, 0.0]
+    print_rotation: [0.0, -90.0, 0.0]
     rotation_source: bambu studio auto-orient
     print_copies:
     - Design/5_inside_electronics/custom_board_tunnel.stl
@@ -181,7 +247,7 @@ parts:
   fan_holder:
     file: 03_qroot_custom/curvy_trunk/fan_holder.step
     group: curvy_trunk
-    print_rotation: [0.0, -0.0, -0.0]
+    print_rotation: [0.0, -0.0, 0.0]
     rotation_source: bambu studio auto-orient
     print_copies:
     - Design/5_inside_electronics/fan_holder.stl
@@ -204,10 +270,11 @@ parts:
   trunk_back_plate:
     file: 03_qroot_custom/curvy_trunk/trunk_back_plate.step
     group: curvy_trunk
-    print_rotation: [-180.0, -0.0, 0.0]
+    print_rotation: [180.0, -0.0, 0.0]
     rotation_source: bambu studio auto-orient
     print_copies:
     - Design/2_trunk/trunk_back_plate.stl
+    status: 'final (original design), to print: batch 2026-12-02'
   trunk_lower:
     file: 03_qroot_custom/curvy_trunk/trunk_lower.step
     group: curvy_trunk
@@ -220,7 +287,7 @@ parts:
   trunk_upper:
     file: 03_qroot_custom/curvy_trunk/trunk_upper.step
     group: curvy_trunk
-    print_rotation: [-180.0, -0.07, -180.0]
+    print_rotation: [180.0, -0.07, -180.0]
     rotation_source: bambu studio auto-orient
     print_copies:
     - Design/2_trunk/trunk_upper.stl
@@ -233,15 +300,17 @@ parts:
     group: d455_head
     print_copies:
     - Design/3_head/head_base_d455.stl
-    printed: '2026-11-27, from qroot_head_stl.zip (identical to this export): fixed geometry, don''t change this part'
-    print_rotation: [0.0, 0.0, -0.0]
+    printed: '2026-11-27, from qroot_head_stl.zip (identical to this export): fixed geometry, don''t change this
+      part'
+    print_rotation: [0.0, 0.0, 0.0]
     rotation_source: bambu studio auto-orient
   head_d455:
     file: 03_qroot_custom/d455_head/head_d455.step
     group: d455_head
     print_copies:
     - Design/3_head/head_d455.stl
-    printed: '2026-11-27, from qroot_head_stl.zip (identical to this export): fixed geometry, don''t change this part'
+    printed: '2026-11-27, from qroot_head_stl.zip (identical to this export): fixed geometry, don''t change this
+      part'
     print_rotation: [-45.0, -90.0, 0.0]
     rotation_source: bambu studio auto-orient
   head_horn_left_d455:
@@ -249,7 +318,7 @@ parts:
     group: d455_head
     print_copies:
     - Design/3_head/head_horn_left_d455.stl
-    status: 'final, to print (not printed with the head shell on 2026-11-27)'
+    status: final, to print (not printed with the head shell on 2026-11-27)
     print_rotation: [-0.0, -0.0, 0.0]
     rotation_source: bambu studio auto-orient
   head_horn_right_d455:
@@ -257,31 +326,14 @@ parts:
     group: d455_head
     print_copies:
     - Design/3_head/head_horn_right_d455.stl
-    status: 'final, to print (not printed with the head shell on 2026-11-27)'
+    status: final, to print (not printed with the head shell on 2026-11-27)
     print_rotation: [0.0, -0.0, -0.0]
     rotation_source: bambu studio auto-orient
   speaker_dock_test_slider:
     file: 03_qroot_custom/d455_head/speaker_dock_test_slider.step
     group: d455_head_tests
-    print_rotation: [180.0, 0.0, -0.0]
+    print_rotation: [180.0, 0.0, 0.0]
     rotation_source: bambu studio auto-orient
-  d455_test_strip:
-    file: 03_qroot_custom/d455_test_strip/d455_test_strip.step
-    group: d455_test_strip_tests
-    print_rotation: [90.0, -0.0, 0.0]
-    rotation_source: bambu studio auto-orient
-  d455_test_strip_flat:
-    file: 03_qroot_custom/d455_test_strip/d455_test_strip_flat.step
-    group: d455_test_strip_tests
-    print_rotation: [90.0, 0.0, -0.0]
-    rotation_source: bambu studio auto-orient
-  head_face_draft:
-    file: 03_qroot_custom/head_face_draft.stl
-    group: misc
-    print_rotation: [0, 0, 0]
-    rotation_source: guessed
-    skip: true
-    skip_reason: 'reference/draft, not a print part (set skip: false to inspect)'
   1x_trunk_bottom_6002z:
     file: 05_bearing_6002z/bambu_hip_6002z/1x_trunk_bottom_6002z.stl
     group: bambu_hip_6002z
@@ -292,27 +344,14 @@ parts:
     group: bambu_hip_6002z
     print_rotation: [0.0, 90.0, 0.0]
     rotation_source: bambu studio auto-orient
-  head_6002z:
-    file: 05_bearing_6002z/head_6002z.step
-    group: 05_bearing_6002z
-    skip: true
-    skip_reason: 'not used: the printed D455 head (head_d455) has its own 6002Z seat'
-    print_rotation: [45.0, 90.0, 0.0]
-    rotation_source: bambu studio auto-orient
-  head_face_draft_6002z:
-    file: 05_bearing_6002z/head_face_draft_6002z.step
-    group: 05_bearing_6002z
-    print_rotation: [0, 0, 0]
-    rotation_source: guessed
-    skip: true
-    skip_reason: 'reference/draft, not a print part (set skip: false to inspect)'
   head_yaw_to_roll_6002z:
     file: 05_bearing_6002z/head_yaw_to_roll_6002z.step
     group: 05_bearing_6002z
     print_copies:
     - Design/3_head/1x_head_yaw_to_roll_6002z.stl
     loads: whole head (~0.5 kg with the D455) through the D14.8 shaft in the 6002Z; print 100% infill or 6+ walls
-    accepted: 'thin wall (0.76-0.86 mm) and knife edge at (49, +-12, 148) / (59, 3, 129) are the stock upstream geometry, identical in head_yaw_to_roll.stl; only the shaft is re-cut'
+    accepted: thin wall (0.76-0.86 mm) and knife edge at (49, +-12, 148) / (59, 3, 129) are the stock upstream geometry,
+      identical in head_yaw_to_roll.stl; only the shaft is re-cut
     print_rotation: [0.0, 0.0, -135.69]
     rotation_source: bambu studio auto-orient
   roll_motor_bottom_6002z:
@@ -333,3 +372,123 @@ parts:
     printed: 'printed and fitted (user, 2026-12-01): fixed geometry, don''t change this part'
     print_rotation: [-0.0, -0.0, 0.0]
     rotation_source: bambu studio auto-orient
+  1x_head_pitch_to_yaw:
+    file: Design/1_body_stock/1x_head_pitch_to_yaw.stl
+    group: 1_body_stock
+    print_rotation: [0, -90, 0]
+    rotation_source: guessed (least support, inserts vertical) - CHECK
+    skip: true
+    skip_reason: stock Open Duck Mini v2 part, unchanged and byte-identical to upstream; not in a shared assembly
+      frame
+  1x_head_roll_mount:
+    file: Design/1_body_stock/1x_head_roll_mount.stl
+    group: 1_body_stock
+    print_rotation: [180, 0, 0]
+    rotation_source: guessed (least support, inserts vertical) - CHECK
+    skip: true
+    skip_reason: stock Open Duck Mini v2 part, unchanged and byte-identical to upstream; not in a shared assembly
+      frame
+  1x_left_roll_to_pitch:
+    file: Design/1_body_stock/1x_left_roll_to_pitch.stl
+    group: 1_body_stock
+    print_rotation: [0, 90, 0]
+    rotation_source: guessed (least support, inserts vertical) - CHECK
+    skip: true
+    skip_reason: stock Open Duck Mini v2 part, unchanged and byte-identical to upstream; not in a shared assembly
+      frame
+  1x_neck_left_sheet:
+    file: Design/1_body_stock/1x_neck_left_sheet.stl
+    group: 1_body_stock
+    print_rotation: [-90, 0, 0]
+    rotation_source: guessed (least support, inserts vertical) - CHECK
+    skip: true
+    skip_reason: stock Open Duck Mini v2 part, unchanged and byte-identical to upstream; not in a shared assembly
+      frame
+  1x_neck_right_sheet:
+    file: Design/1_body_stock/1x_neck_right_sheet.stl
+    group: 1_body_stock
+    print_rotation: [90, 0, 0]
+    rotation_source: guessed (least support, inserts vertical) - CHECK
+    skip: true
+    skip_reason: stock Open Duck Mini v2 part, unchanged and byte-identical to upstream; not in a shared assembly
+      frame
+  1x_right_roll_to_pitch:
+    file: Design/1_body_stock/1x_right_roll_to_pitch.stl
+    group: 1_body_stock
+    print_rotation: [0, 90, 0]
+    rotation_source: guessed (least support, inserts vertical) - CHECK
+    skip: true
+    skip_reason: stock Open Duck Mini v2 part, unchanged and byte-identical to upstream; not in a shared assembly
+      frame
+  1x_trunk_top:
+    file: Design/1_body_stock/1x_trunk_top.stl
+    group: 1_body_stock
+    print_rotation: [0, 0, 0]
+    rotation_source: guessed (least support, inserts vertical) - CHECK
+    skip: true
+    skip_reason: stock Open Duck Mini v2 part, unchanged and byte-identical to upstream; not in a shared assembly
+      frame
+  2x_foot_bottom_pla:
+    file: Design/1_body_stock/2x_foot_bottom_pla.stl
+    group: 1_body_stock
+    print_rotation: [180, 0, 0]
+    rotation_source: guessed (least support, inserts vertical) - CHECK
+    skip: true
+    skip_reason: stock Open Duck Mini v2 part, unchanged and byte-identical to upstream; not in a shared assembly
+      frame
+  2x_foot_bottom_tpu:
+    file: Design/1_body_stock/2x_foot_bottom_tpu.stl
+    group: 1_body_stock
+    print_rotation: [180, 0, 0]
+    rotation_source: guessed (least support, inserts vertical) - CHECK
+    skip: true
+    skip_reason: stock Open Duck Mini v2 part, unchanged and byte-identical to upstream; not in a shared assembly
+      frame
+  2x_foot_side:
+    file: Design/1_body_stock/2x_foot_side.stl
+    group: 1_body_stock
+    print_rotation: [90, 0, 0]
+    rotation_source: guessed (least support, inserts vertical) - CHECK
+    skip: true
+    skip_reason: stock Open Duck Mini v2 part, unchanged and byte-identical to upstream; not in a shared assembly
+      frame
+  2x_foot_top:
+    file: Design/1_body_stock/2x_foot_top.stl
+    group: 1_body_stock
+    print_rotation: [-90, 0, 0]
+    rotation_source: guessed (least support, inserts vertical) - CHECK
+    skip: true
+    skip_reason: stock Open Duck Mini v2 part, unchanged and byte-identical to upstream; not in a shared assembly
+      frame
+  2x_roll_motor_top:
+    file: Design/1_body_stock/2x_roll_motor_top.stl
+    group: 1_body_stock
+    print_rotation: [0, 90, 0]
+    rotation_source: guessed (least support, inserts vertical) - CHECK
+    skip: true
+    skip_reason: stock Open Duck Mini v2 part, unchanged and byte-identical to upstream; not in a shared assembly
+      frame
+  4x_knee_to_ankle_left_sheet:
+    file: Design/1_body_stock/4x_knee_to_ankle_left_sheet.stl
+    group: 1_body_stock
+    print_rotation: [-90, 0, 0]
+    rotation_source: guessed (least support, inserts vertical) - CHECK
+    skip: true
+    skip_reason: stock Open Duck Mini v2 part, unchanged and byte-identical to upstream; not in a shared assembly
+      frame
+  4x_knee_to_ankle_right_sheet:
+    file: Design/1_body_stock/4x_knee_to_ankle_right_sheet.stl
+    group: 1_body_stock
+    print_rotation: [90, 0, 0]
+    rotation_source: guessed (least support, inserts vertical) - CHECK
+    skip: true
+    skip_reason: stock Open Duck Mini v2 part, unchanged and byte-identical to upstream; not in a shared assembly
+      frame
+  4x_leg_spacer:
+    file: Design/1_body_stock/4x_leg_spacer.stl
+    group: 1_body_stock
+    print_rotation: [90, 0, 0]
+    rotation_source: guessed (least support, inserts vertical) - CHECK
+    skip: true
+    skip_reason: stock Open Duck Mini v2 part, unchanged and byte-identical to upstream; not in a shared assembly
+      frame

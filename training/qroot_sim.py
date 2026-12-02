@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Run upstream Open_Duck_Playground with Jero's servo profile (training/servo_model.py).
+"""Run upstream Open_Duck_Playground with Qroot's servo profile (training/servo_model.py).
 
 Upstream loads its robot XML from an in-memory assets dict; this swaps in the rewritten XML
 and the matching joint speed limit, then runs the upstream entry point unchanged.
 
-    python training/jero_sim.py check                         # print the model the sim will use
-    python training/jero_sim.py train --task flat_terrain_backlash --num_timesteps 50000000 ...
-    python training/jero_sim.py view -o policy.onnx           # upstream MuJoCo viewer
-    python training/jero_sim.py gate -o policy.onnx [--push]  # headless 60 s walk test (gate 1)
+    python training/qroot_sim.py check                         # print the model the sim will use
+    python training/qroot_sim.py train --task flat_terrain_backlash --num_timesteps 50000000 ...
+    python training/qroot_sim.py view -o policy.onnx           # upstream MuJoCo viewer
+    python training/qroot_sim.py gate -o policy.onnx [--push]  # headless 60 s walk test (gate 1)
 
-Profile: --servo sts3235 (default) or sts3215 (upstream, for A/B), or env JERO_SERVO.
+Profile: --servo sts3235 (default) or sts3215 (upstream, for A/B), or env QROOT_SERVO.
 Runs from upstream/Open_Duck_Playground (its scripts use relative paths); this script cds there.
 """
 
@@ -323,13 +323,18 @@ def _run_gate(profile, args, stack) -> int:
     return int(failed)
 
 
+def _env_var(name: str, default: str | None = None) -> str | None:
+    """QROOT_<name> from the environment; the old JERO_<name> still works."""
+    return os.environ.get(f"QROOT_{name}", os.environ.get(f"JERO_{name}", default))
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--servo", choices=sorted(servo_model.PROFILES), default=os.environ.get("JERO_SERVO", "sts3235"))
+    p.add_argument("--servo", choices=sorted(servo_model.PROFILES), default=_env_var("SERVO", "sts3235"))
     p.add_argument(
         "--foot-contacts",
         choices=("zero", "real"),
-        default=os.environ.get("JERO_FOOT_CONTACTS", "zero"),
+        default=_env_var("FOOT_CONTACTS", "zero"),
         help="policy input: 'zero' = no foot switches, as on Qroot (default); 'real' = upstream sim contacts",
     )
     p.add_argument("--payload-kg", type=float, default=0.0, help="extra rigid mass on the trunk (kg)")

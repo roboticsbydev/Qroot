@@ -3,20 +3,26 @@
 #   ~/Qroot/robot/qroot.sh            # extra arguments go to qroot_walk.py, e.g. --no-link
 #
 # 1. waits for the pad (/dev/input/js0): press PS if it isn't connected yet;
-# 2. finds the Pico servo bridge (/dev/jero-servo, /dev/serial/by-id/*Pico*, /dev/ttyACM*) and
+# 2. finds the Pico servo bridge (/dev/qroot-servo, /dev/serial/by-id/*Pico*, /dev/ttyACM*) and
 #    refuses if another program holds it (it never kills anything);
 # 3. checks the IMU calibration, the link key and start_paused;
 # 4. runs robot/qroot_walk.py with the arguments that walked on the Pi (+ --board other on non-Pi),
-#    Wi-Fi link on (voice commands + tools/estop.py), output also saved under ~/jero-logs/;
+#    Wi-Fi link on (voice commands + tools/estop.py), output also saved under ~/qroot-logs/;
 # 5. gives the walk real-time priority on the fastest core if passwordless sudo allows it
 #    (speech and the camera share the CPU on the RB3).
 # Cross (X) starts/pauses, left stick walks, right stick turns, Ctrl+C stops.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-VENV="${VENV:-$HOME/.virtualenvs/open-duck-mini-runtime}"
-PAD_WAIT_S="${JERO_PAD_WAIT_S:-60}"
-LOG_DIR="$HOME/jero-logs"
+# the walk's venv: VENV if set, else Qroot's own (robot/setup_rb3.sh), else the Pi image's upstream one
+if [ -z "${VENV:-}" ]; then
+  VENV="$HOME/.virtualenvs/qroot-runtime"
+  if [ ! -x "$VENV/bin/python" ] && [ -x "$HOME/.virtualenvs/open-duck-mini-runtime/bin/python" ]; then
+    VENV="$HOME/.virtualenvs/open-duck-mini-runtime"
+  fi
+fi
+PAD_WAIT_S="${QROOT_PAD_WAIT_S:-${JERO_PAD_WAIT_S:-60}}"
+LOG_DIR="$HOME/qroot-logs"
 
 say() { printf '[qroot] %s\n' "$*"; }
 die() { printf '[qroot] ERROR: %s\n' "$*" >&2; exit 1; }
@@ -36,23 +42,24 @@ fi
 
 # -- servo bridge ---------------------------------------------------------------------------
 port=""
-for cand in /dev/jero-servo /dev/serial/by-id/*Pico* /dev/ttyACM*; do
+for cand in /dev/qroot-servo /dev/serial/by-id/*Pico* /dev/ttyACM*; do
   if [ -e "$cand" ]; then port="$cand"; break; fi
 done
-[ -n "$port" ] || die "Pico servo bridge not found (no /dev/jero-servo or /dev/ttyACM*): check its USB cable"
+[ -n "$port" ] || die "Pico servo bridge not found (no /dev/qroot-servo or /dev/ttyACM*): check its USB cable"
 if command -v fuser >/dev/null && fuser "$port" >/dev/null 2>&1; then
   die "$port is in use by PID(s):$(fuser "$port" 2>/dev/null) - stop that program first (fuser -v $port)"
 fi
 say "servo bridge: $port"
 
 # -- calibration, key, config ---------------------------------------------------------------
-[ -f "$HOME/.config/jero/imu.json" ] || die "no IMU calibration: run tools/imu_check.py (and tools/imu_tilt.py)"
-grep -q accel_offset "$HOME/.config/jero/imu.json" || say "note: no tilt correction yet (tools/imu_tilt.py)"
-[ -f "$HOME/.config/jero/link.key" ] || die "no link key (~/.config/jero/link.key): run the setup script"
-if grep -q '"start_paused": *false' "$HOME/duck_config.json" 2>/dev/null; then
-  say "note: start_paused is false in ~/duck_config.json: the robot steps as soon as it starts"
-else
+[ -f "$HOME/.config/qroot/imu.json" ] || die "no IMU calibration: run tools/imu_rb3.py --calibrate (RB3 onboard IMU), then tools/imu_tilt.py"
+sed -n '/accel_offset/,/]/p' "$HOME/.config/qroot/imu.json" | grep -Eq '[1-9]' || say "note: no tilt correction yet (tools/imu_tilt.py, servos on, standing)"
+[ -f "$HOME/.config/qroot/link.key" ] || die "no link key (~/.config/qroot/link.key): run the setup script"
+if grep -q '"start_paused": *true' "$HOME/duck_config.json" 2>/dev/null; then
   say "starts paused: press Cross (X) to walk"
+else
+  say "WARNING: ~/duck_config.json does not set \"start_paused\": true: the robot steps as soon as the walk starts"
+  say "         (set it to true there; robot/duck_config.json is the template)"
 fi
 
 # -- gamepad --------------------------------------------------------------------------------

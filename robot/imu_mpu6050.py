@@ -10,8 +10,9 @@ gyro +/-2000 deg/s, accel +/-4 g, on-chip low-pass ~42-44 Hz, 200 Hz internal ra
 
 Mounting is handled by ``axes``: one entry per robot axis saying which sensor axis (and
 sign) it comes from, e.g. ``"x,y,z"`` (chip flat, X arrow forward) or ``"-y,x,z"``.
-Don't guess it: run ``tools/imu_check.py``, which measures it and saves it to
-``~/.config/jero/imu.json`` together with the gyro bias.
+Don't guess it: run ``tools/imu_rb3.py --calibrate`` (RB3 onboard IMU, ``"backend": "qsh"``) or
+``tools/imu_check.py`` (MPU6050 on I2C), which measure it and save it to
+``~/.config/qroot/imu.json`` together with the gyro bias.
 
 ``qroot_walk.py --imu mpu6050`` installs this module in place of upstream ``raw_imu``.
 """
@@ -30,7 +31,7 @@ import numpy as np
 
 log = logging.getLogger("qroot.imu")
 
-CONFIG_PATH = Path.home() / ".config" / "jero" / "imu.json"
+CONFIG_PATH = Path.home() / ".config" / "qroot" / "imu.json"
 
 # registers (same addresses on MPU6050 and MPU6500/9250/9255)
 SMPLRT_DIV = 0x19
@@ -64,7 +65,7 @@ DEFAULTS["accel_offset"] = [0.0, 0.0, 0.0]
 
 
 def load_config(path: Path = CONFIG_PATH) -> dict:
-    """Merged config: DEFAULTS <- ~/.config/jero/imu.json (if present)."""
+    """Merged config: DEFAULTS <- ~/.config/qroot/imu.json (if present)."""
     cfg = dict(DEFAULTS)
     try:
         cfg.update(json.loads(Path(path).read_text()))

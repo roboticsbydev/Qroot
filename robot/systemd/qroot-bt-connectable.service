@@ -1,4 +1,4 @@
-# Installed by robot/setup_pi.sh. Runs robot/qroot-bt-setup.sh at every boot.
+# Installed by robot/setup_rb3.sh / robot/setup_pi.sh. Runs robot/qroot-bt-setup.sh at every boot.
 [Unit]
 Description=Qroot: Bluetooth on, SSP off, connectable (PS4 pad reconnect)
 After=bluetooth.service
@@ -6,7 +6,7 @@ Wants=bluetooth.service
 
 [Service]
 Type=oneshot
-ExecStart=/usr/local/bin/jero-bt-setup
+ExecStart=/usr/local/bin/qroot-bt-setup
 RemainAfterExit=yes
 TimeoutStartSec=90
 

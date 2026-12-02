@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the payload file that turns the stock Open Duck Mini v2 model into Qroot (RB3 Gen 2 build).
+"""Build the payload file that turns the stock upstream model into Qroot (RB3 Gen 2 build).
 
     python training/qroot_payload.py                # writes training/payloads/qroot_v2.json, prints the summary
     python training/qroot_payload.py --check        # also prints total mass / trunk and head CoM after the change
@@ -8,7 +8,7 @@ Every row is a signed mass change at an absolute position in the TRUNK FRAME, mm
 (x forward, y left, z up; the CAD assembly frame of cad_parts/03_qroot_custom/curvy_trunk and d455_head).
 Upstream STLs (cad_parts/01_printed_parts_upstream) sit at trunk frame = (x - 19, y, z + 64.8).
 The script converts each row to servo_model.Payload (offset from the body's CoM *before* any payload,
-as jero_sim.py expects) by loading the patched model, so the numbers stay right if the profile changes.
+as qroot_sim.py expects) by loading the patched model, so the numbers stay right if the profile changes.
 
 Mass sources: "scale" = user's kitchen scale; "est" = CAD volume, 2 perimeters (0.84 mm) + 15 % infill,
 PLA 1.24 g/cm3 (the slicer method the upstream MJCF masses were made with). Replace "est" rows with scale
@@ -71,27 +71,30 @@ ROWS = [
     (T, 12.0, (-19.0, -35.0, -18.0), (32, 32, 9), "scale - est", "right hip 6002Z minus stock bearing"),
     (H, 12.0, (-44.5, 0.1, 193.9), (9, 32, 32), "scale - est", "neck 6002Z minus stock bearing"),
     # --- leg pods: replace the stock leg covers left/right_cache (49.2 g est each) -------------------
-    # PENDING the leg-pod fix: set the body each pod is screwed to and its final mass, then uncomment.
-    # ("<leg body>", -49.2, (-21.5, 103.0, -28.9), (40, 30, 90), "est", "stock left_cache"),
-    # ("<leg body>", +53.7, (-30.0, 105.0, -23.0), (104, 42, 146), "est", "leg_pod_left + cap"),
+    # The pods screw (2x M3) to the knee_to_ankle sheet on the hip-pitch output horn, so they move with
+    # knee_and_ankle_assembly (right: _3). Pod 40.7 g + cap 11.8 g (fixed 2026-12-02, source_fix_leg_pods.py).
+    ("knee_and_ankle_assembly", -49.2, (-21.5, 103.0, -28.9), (40, 30, 90), "est", "stock left_cache"),
+    ("knee_and_ankle_assembly_3", -49.2, (-21.5, -103.0, -28.9), (40, 30, 90), "est", "stock right_cache"),
+    ("knee_and_ankle_assembly", 52.5, (-30.2, 113.1, -16.9), (104, 42, 146), "est", "leg_pod_left + cap"),
+    ("knee_and_ankle_assembly_3", 52.5, (-30.2, -113.1, -16.9), (104, 42, 146), "est", "leg_pod_right + cap"),
 ]
 
 
 def load_model(payloads=()):
     """The patched (sts3235) model; returns (MjModel, MjData, {body: CoM mm in trunk frame})."""
     sys.path.insert(0, str(HERE))
-    import jero_sim
+    import qroot_sim
     import servo_model
 
-    sys.path.insert(0, str(jero_sim.PG))
+    sys.path.insert(0, str(qroot_sim.PG))
     from playground.open_duck_mini_v2 import base
 
     # install() wraps base.get_assets; restore the upstream one so a second call doesn't patch twice
     base.get_assets = _UPSTREAM.setdefault("get_assets", base.get_assets)
-    jero_sim.install(servo_model.STS3235, payloads=payloads)  # cds into upstream/Open_Duck_Playground
+    qroot_sim.install(servo_model.STS3235, payloads=payloads)  # cds into upstream/Open_Duck_Playground
     import mujoco
 
-    m = mujoco.MjModel.from_xml_path(jero_sim.SCENE, base.get_assets())
+    m = mujoco.MjModel.from_xml_path(qroot_sim.SCENE, base.get_assets())
     d = mujoco.MjData(m)
     mujoco.mj_forward(m, d)
     t = m.body(T).id

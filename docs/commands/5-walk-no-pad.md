@@ -6,7 +6,7 @@ keyboard over the link. **In the air first, then on the floor.**
 **Terminal A: the walk**
 
 ```bash
-python robot/qroot_walk.py --board other --imu mpu6050 --serial-port /dev/jero-servo --no-xbox
+python robot/qroot_walk.py --board other --imu mpu6050 --serial-port /dev/qroot-servo --no-xbox
 ```
 
 Check first whether it starts paused:

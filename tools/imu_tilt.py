@@ -9,13 +9,13 @@ Servos powered, robot on the floor. This tool:
   1. moves the robot into upstream's start pose (init_pos) over 3 s, like the walk does;
   2. you let it stand on the floor (steady it with a finger if needed, don't push);
   3. averages the IMU for 3 s and compares it with the sim reference below;
-  4. saves the difference as accel_offset in ~/.config/jero/imu.json, then releases torque.
+  4. saves the difference as accel_offset in ~/.config/qroot/imu.json, then releases torque.
 
     python ~/Qroot/tools/imu_tilt.py            # measure + save
     python ~/Qroot/tools/imu_tilt.py --no-save  # measure only
 
-Run tools/imu_check.py first (mounting + gyro bias); re-run this after any change to the IMU
-mounting or the joint offsets.
+Run tools/imu_rb3.py --calibrate first (mounting + gyro bias). Re-run this after every IMU calibration (it resets
+accel_offset to zero), any change to the IMU mounting, or the joint offsets.
 """
 
 from __future__ import annotations
@@ -69,7 +69,7 @@ def main() -> int:
 
     cfg = m.load_config()
     if not m.CONFIG_PATH.is_file():
-        sys.exit(f"{m.CONFIG_PATH} missing: run tools/imu_check.py first")
+        sys.exit(f"{m.CONFIG_PATH} missing: run tools/imu_rb3.py --calibrate first")
     imu = m.Imu(50, config=dict(cfg, calibrate_seconds=0), start_thread=False)
 
     io = feetech_io.open_bus(args.port)

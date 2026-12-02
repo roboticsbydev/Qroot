@@ -4,7 +4,7 @@ Run the steps in order. Every command runs **on the RB3** (SSH in, or its own te
 Python environment active:
 
 ```bash
-source ~/.virtualenvs/open-duck-mini-runtime/bin/activate
+source ~/.virtualenvs/qroot-runtime/bin/activate
 cd ~/Qroot
 ```
 

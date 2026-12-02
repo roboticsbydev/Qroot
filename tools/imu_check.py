@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Measure the IMU mounting (MPU6050 on I2C, or --backend qsh: RB3 Gen 2 onboard), verify signs, save it.
 
-Run on the Pi with the IMU fitted in the trunk and the robot in your hands (servos off):
+On the RB3 use tools/imu_rb3.py --calibrate (it runs this with --backend qsh); never run it bare there:
+the default backend is the I2C MPU6050 and it would overwrite imu.json. Run on the Pi with the IMU fitted in the trunk and the robot in your hands (servos off):
 
     python ~/Qroot/tools/imu_check.py
 
@@ -10,7 +11,7 @@ Steps (about 1 minute):
   2. tip nose DOWN 30-45 deg, hold -> finds robot +x
   3. tip LEFT side down, hold      -> checks accel y and gyro x signs
   4. turn LEFT (counter-clockwise seen from above) ~90 deg -> checks gyro z sign
-Writes axes + gyro bias to ~/.config/jero/imu.json. Exit code 0 only if every check passes.
+Writes axes + gyro bias to ~/.config/qroot/imu.json. Exit code 0 only if every check passes.
 """
 
 from __future__ import annotations

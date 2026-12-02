@@ -7,7 +7,7 @@ evenly every 10 ms at 100 Hz (no buffering when run under ``stdbuf -oL``).
 
 Units as the walk wants them: accel m/s^2 specific force (flat, face up: z = +9.8), gyro rad/s.
 Same ``read_si()`` / ``init()`` / ``whoami`` as ``imu_mpu6050.Mpu6050``: ``imu_mpu6050.Imu`` uses it when
-~/.config/jero/imu.json says ``"backend": "qsh"`` (tools/imu_rb3.py --calibrate writes that).
+~/.config/qroot/imu.json says ``"backend": "qsh"`` (tools/imu_rb3.py --calibrate writes that).
 
 Setup (robot/setup_rb3.sh): ``sudo apt install qcom-sensors-test-apps`` and
 ``sudo setcap cap_wake_alarm+ep /usr/bin/see_workhorse`` (it needs the wake-alarm timer; this avoids sudo).
