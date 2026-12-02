@@ -463,7 +463,7 @@ def main() -> int:
     p.add_argument(
         "--dr",
         choices=("qroot", "upstream"),
-        default=os.environ.get("JERO_DR", "qroot"),
+        default=_env_var("DR", "qroot"),
         help="train: 'qroot' = torso mass/CoM on trunk_assembly and friction on the floor (default); "
         "'upstream' = upstream's ids, which land on the massless 'base' body and a trunk visual geom",
     )
@@ -479,7 +479,7 @@ def main() -> int:
     p.add_argument(
         "--imu-delay",
         choices=("on", "off"),
-        default=os.environ.get("JERO_IMU_DELAY", "on"),
+        default=_env_var("IMU_DELAY", "on"),
         help="train: delay the policy's gyro/accelerometer by upstream's imu_min/max_delay (default on); "
         "'off' = upstream behaviour (no delay on them)",
     )

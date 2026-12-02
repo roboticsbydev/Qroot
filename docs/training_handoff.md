@@ -102,7 +102,7 @@ RESTORE=training/runs/<run>/<ckpt> training/train.sh   # resume
 
 - Output goes to `training/runs/<timestamp>_flat_terrain_backlash/`: checkpoints, an `.onnx` per checkpoint, `train.log`, `run_info.txt` and `payload.json`.
 - Monitor with `uv run --project training tensorboard --logdir training/runs`.
-- Variables: `STEPS`, `TASK`, `SERVO`, `PAYLOAD` (`none` = stock masses), `FOOT_CONTACTS` (`zero`/`real`), `JERO_DR` (`qroot`/`upstream`), `JERO_IMU_DELAY` (`on`/`off`).
+- Variables: `STEPS`, `TASK`, `SERVO`, `PAYLOAD` (`none` = stock masses), `FOOT_CONTACTS` (`zero`/`real`), `QROOT_DR` (`qroot`/`upstream`), `QROOT_IMU_DELAY` (`on`/`off`), `QROOT_SIM_ARGS` (extra `qroot_sim.py` options, e.g. `--servo-force-dr 0.2 --train-seed 1`); the old `JERO_` names still work.
 
 ### 4.4 Evaluate: the acceptance gate (headless)
 
