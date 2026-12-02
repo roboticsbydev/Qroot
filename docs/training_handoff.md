@@ -43,16 +43,14 @@ The kinematics are unchanged: the same joints, link lengths, joint axes and refe
 
    This is **not identified on a rig**. If you can characterise one servo, replace these values; that's the biggest sim-to-real lever.
 3. **Foot contacts zeroed in the observation.** The policy input has 2 contact entries, and on Qroot they are always `[0, 0]`. `qroot_sim.py --foot-contacts zero`, the default, feeds zeros to the policy in training and in the gate/viewer. Rewards and termination still use the true sim contacts.
-4. **Domain randomization:** keep upstream's (`playground/common/randomize.py`):
-   - floor friction U(0.5, 1.0)
-   - joint friction loss ×U(0.9, 1.1)
-   - armature ×U(1.0, 1.05)
-   - CoM jitter
-   - link masses ×U(0.9, 1.1)
-   - torso mass ±0.1 kg
-
-   Recommendation: widen the torso mass to **±0.2 kg** and the CoM jitter to cover ±15 mm in x. Our printed-part masses are CAD estimates until they're weighed, and the converter/board positions may still move by a centimetre. It's your call. Note that `randomize.py` is in the upstream submodule, so patch it from `qroot_sim.py` the way the profile is patched, rather than editing the submodule.
-5. **IMU site:** optional. The sim's `imu` site stays at (−80, 0, 50) mm. The RB3's IMU sits a few centimetres from it:
+4. **Domain randomization:** upstream's (`playground/common/randomize.py`), with two id fixes that `qroot_sim.py --dr qroot` (the default in training) applies:
+   - Upstream hard-codes `TORSO_BODY_ID = 1` and `FLOOR_GEOM_ID = 0`. In this model body 1 is `base`, the massless parent of `trunk_assembly`, and geom 0 is a non-colliding trunk visual geom (the floor is geom 46). So upstream's "torso mass ±0.1 kg" lands on a massless body (negative in about half the samples), its "CoM jitter ±50 mm" never moves the trunk's CoM, and the floor friction stays at 0.6.
+   - `--dr qroot` restores body 1 and geom 0, and applies: `trunk_assembly` mass **±0.2 kg** and CoM offset **±15 / ±10 / ±10 mm** (x / y / z, trunk axes; `--trunk-mass-kg`, `--trunk-com-mm`), and floor friction U(0.5, 1.0). The floor has the higher geom priority, so its friction is the one contacts use.
+   - Kept from upstream: link masses ×U(0.9, 1.1), joint friction loss ×U(0.9, 1.1), armature ×U(1.0, 1.05), kp ×U(0.9, 1.1), qpos0 ±0.03 rad.
+   - Why ±0.2 kg and ±15 mm: our printed-part masses are CAD estimates until they're weighed, and the converter/board positions may still move by a centimetre. ±15 mm on the 1.4 kg trunk is about ±7 mm on the whole-robot CoM.
+   - `--dr upstream` keeps upstream's behaviour, for an A/B.
+5. **IMU delay** (`--imu-delay on`, the default in training). Upstream's `imu_min_delay`/`imu_max_delay` (0–2 control steps) are applied only to a gravity vector that isn't in the observation, so the policy's gyro (obs 0:3) and accelerometer (obs 3:6) were never delayed. `qroot_sim.py` applies that same 0–2 step delay to them, drawn each step like upstream's. The critic's privileged state keeps the undelayed values. On Qroot the IMU reaches the policy through the RB3 sensor hub, a text-parsing subprocess and a 50 Hz worker thread (`robot/imu_qsh.py`, `robot/imu_mpu6050.py`). The real end-to-end delay hasn't been measured; measure it on the robot and set the range from it.
+6. **IMU site:** optional. The sim's `imu` site stays at (−80, 0, 50) mm. The RB3's IMU sits a few centimetres from it:
    - The gyro is unaffected, since it's one rigid body.
    - The accelerometer error from the offset is small at walking rates.
 
@@ -78,21 +76,23 @@ A smoke run can start now. Items 1 and 2 are settled. The **final** run should w
 
 ```bash
 git clone -b rb3gen2 --recurse-submodules=upstream/Open_Duck_Playground --shallow-submodules git@github.com:roboticsbydev/Qroot.git
-cd Qroot && training/setup_server.sh       # uv, uv sync in upstream/Open_Duck_Playground, asserts JAX sees the GPU
+cd Qroot && training/setup_server.sh       # uv, pinned env (training/pyproject.toml + uv.lock, Python 3.11), asserts JAX sees the GPU
 ```
+
+- The environment is `training/`'s own pinned project, not the submodule's. Upstream's `pyproject.toml` is unpinned with no lock file, and a fresh resolve today picks MuJoCo Playground 0.2 or 1.x (by Python version), which upstream's code can't import (`mujoco_playground._src.collision` is gone). On Python 3.14 the install itself fails building `h5py`.
+- Pins: `playground==0.0.5`, `mujoco==3.3.5`, `mujoco-mjx==3.3.5`, `jax==0.5.3`, `brax==0.14.2`, `flax==0.10.6`, Python 3.11 (`training/.python-version`). `run_info.txt` records the lock's sha256 and these versions.
+- The first import of `playground` 0.0.5 clones `mujoco_menagerie` from GitHub (about 2–3 minutes, needs network).
 
 ### 4.2 Check the model
 
 ```bash
-cd upstream/Open_Duck_Playground
-uv run python ../../training/qroot_payload.py --check    # regenerates training/payloads/qroot_v2.json, prints mass/CoM (must match §2)
-uv run python ../../training/qroot_sim.py --payload-file ../../training/payloads/qroot_v2.json check
-cd ../..
+uv run --project training python training/qroot_payload.py --check    # regenerates training/payloads/qroot_v2.json, prints mass/CoM (must match §2)
+uv run --project training python training/qroot_sim.py --payload-file training/payloads/qroot_v2.json check
 ```
 
 ### 4.3 Train
 
-`training/train.sh` always goes through `qroot_sim.py`, with the STS3235 profile, the `qroot_v2.json` payload and zeroed foot contacts. It writes all of these, plus the payload's sha256, to `run_info.txt`. **Don't call the upstream `runner.py` directly**: that trains the stock robot.
+`training/train.sh` always goes through `qroot_sim.py`, with the STS3235 profile, the `qroot_v2.json` payload, zeroed foot contacts, the fixed randomization (§2.4) and the IMU delay (§2.5). It writes all of these, plus the payload's sha256 and the library versions, to `run_info.txt`. **Don't call the upstream `runner.py` directly**: that trains the stock robot.
 
 ```bash
 STEPS=50000000 training/train.sh           # smoke run: reward climbs, ONNX files appear
@@ -101,16 +101,15 @@ RESTORE=training/runs/<run>/<ckpt> training/train.sh   # resume
 ```
 
 - Output goes to `training/runs/<timestamp>_flat_terrain_backlash/`: checkpoints, an `.onnx` per checkpoint, `train.log`, `run_info.txt` and `payload.json`.
-- Monitor with `cd upstream/Open_Duck_Playground && uv run tensorboard --logdir ../../training/runs`.
-- Variables: `STEPS`, `TASK`, `SERVO`, `PAYLOAD` (`none` = stock masses), `FOOT_CONTACTS` (`zero`/`real`).
+- Monitor with `uv run --project training tensorboard --logdir training/runs`.
+- Variables: `STEPS`, `TASK`, `SERVO`, `PAYLOAD` (`none` = stock masses), `FOOT_CONTACTS` (`zero`/`real`), `QROOT_DR` (`qroot`/`upstream`), `QROOT_IMU_DELAY` (`on`/`off`), `QROOT_SIM_ARGS` (extra `qroot_sim.py` options, e.g. `--servo-force-dr 0.2 --train-seed 1`); the old `JERO_` names still work.
 
 ### 4.4 Evaluate: the acceptance gate (headless)
 
 ```bash
-cd upstream/Open_Duck_Playground
-P=../../training/payloads/qroot_v2.json; O=../../training/runs/<run>/<ckpt>.onnx
-uv run python ../../training/qroot_sim.py --payload-file $P gate -o $O                                   # no pushes, 60 s schedule
-for s in $(seq 0 15); do uv run python ../../training/qroot_sim.py --payload-file $P gate -o $O --push --push-mag 0.3 --seed $s; done
+P=training/payloads/qroot_v2.json; O=training/runs/<run>/<ckpt>.onnx
+uv run --project training python training/qroot_sim.py --payload-file $P gate -o $O                                   # no pushes, 60 s schedule
+for s in $(seq 0 15); do uv run --project training python training/qroot_sim.py --payload-file $P gate -o $O --push --push-mag 0.3 --seed $s; done
 ```
 
 The gate drives a 60 s command schedule:
@@ -130,8 +129,9 @@ It reports a fall when the trunk tilts past 60°.
 
 **Baseline today** (the upstream `BEST_WALK_ONNX_2` policy on the Qroot v2 model):
 - with no pushes, it passes
-- at 0.3 m/s pushes, it passes 6 of 8 seeds with contacts zeroed, and 4 of 8 with sim contacts
-- the stock robot passes 8 of 8
+- at 0.3 m/s pushes, seeds 0–7: 7 of 8 with contacts zeroed, 2 of 8 with sim contacts; the stock robot (`--servo sts3215`, no payload) 7 of 8
+- seeds 0–15 (on a Mac; the same zeroed test on the A100 gave 8 of 16, see `training/policies/2026-12-02/README.md`): 9 of 16 zeroed, 8 of 16 sim contacts, stock 15 of 16 (failures: zeroed 5 8 9 11 12 13 14; sim contacts 1 2 4 5 6 7 9 11; stock 4)
+- measured 2026-12-02 on the payload with the leg pods (3.150 kg), in the pinned environment (§4.1), CPU MuJoCo 3.3.5; the runs are deterministic per seed. The earlier figures (4 of 8 sim contacts, stock 8 of 8) came from an unrecorded library set.
 
 That gap is what the retrain has to close.
 

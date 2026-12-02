@@ -111,6 +111,109 @@ def zero_foot_contacts() -> None:
     mujoco_infer_base.MJInferBase.get_feet_contacts = lambda self, data: (False, False)
 
 
+FLOOR_FRICTION = (0.5, 1.0)  # upstream's intended range (randomize.py)
+
+
+def qroot_randomization(mass_kg: float = 0.2, com_mm=(15.0, 10.0, 10.0), servo_force: float = 0.0) -> None:
+    """Point upstream's torso and floor randomization at the right model elements. Call after install().
+
+    Upstream randomize.py hard-codes two ids that are wrong for this model:
+    - TORSO_BODY_ID = 1 is ``base``, the massless parent of ``trunk_assembly``. The "torso" mass
+      (+U(-0.1, 0.1) kg) and CoM jitter (+U(-50, 50) mm) land on it: the trunk's CoM never moves, and
+      body 1 gets a negative mass in about half the samples, 22 cm above the trunk origin.
+    - FLOOR_GEOM_ID = 0 is a non-colliding trunk visual geom; the floor is another geom, so floor
+      friction stays at its nominal 0.6. (The floor has the higher geom priority, so its friction is
+      the one contacts use, in MuJoCo and MJX.)
+    Here we keep the rest of upstream's randomization (link masses x U(0.9, 1.1), kp, armature,
+    joint friction, qpos0), restore body 1 and geom 0 to nominal, and apply
+    - trunk_assembly: mass +U(-mass_kg, mass_kg), CoM per axis +U(-com_mm, com_mm) (trunk axes);
+    - floor: sliding friction U(*FLOOR_FRICTION);
+    - optionally (servo_force > 0): each servo's force limit x U(1 - servo_force, 1 + servo_force),
+      because the STS3235 model is scaled from datasheet ratios, not identified on a rig."""
+    import jax
+    import jax.numpy as jp
+    import mujoco
+    from playground.common import randomize
+    from playground.open_duck_mini_v2 import base
+
+    if getattr(randomize.domain_randomize, "_qroot", False):
+        return
+    m = mujoco.MjModel.from_xml_path(SCENE, base.get_assets())
+    trunk = m.body(servo_model.TRUNK).id
+    floor = m.geom("floor").id
+    torso, wrong_floor = randomize.TORSO_BODY_ID, randomize.FLOOR_GEOM_ID
+    if trunk == torso or floor == wrong_floor:
+        raise RuntimeError("upstream randomize.py ids now match this model: re-check this patch")
+    com = jp.asarray(com_mm, dtype=float) / 1000.0
+    upstream = randomize.domain_randomize
+
+    def domain_randomize(model, rng):
+        model, in_axes = upstream(model, rng)
+
+        @jax.vmap
+        def fix(key, body_mass, body_ipos, geom_friction):
+            k1, k2, k3 = jax.random.split(jax.random.fold_in(key, 0x7B), 3)
+            body_mass = body_mass.at[torso].set(m.body_mass[torso])
+            body_ipos = body_ipos.at[torso].set(m.body_ipos[torso])
+            body_mass = body_mass.at[trunk].add(jax.random.uniform(k1, minval=-mass_kg, maxval=mass_kg))
+            body_ipos = body_ipos.at[trunk].add(jax.random.uniform(k2, (3,), minval=-com, maxval=com))
+            geom_friction = geom_friction.at[wrong_floor].set(m.geom_friction[wrong_floor])
+            geom_friction = geom_friction.at[floor, 0].set(
+                jax.random.uniform(k3, minval=FLOOR_FRICTION[0], maxval=FLOOR_FRICTION[1])
+            )
+            return body_mass, body_ipos, geom_friction
+
+        body_mass, body_ipos, geom_friction = fix(rng, model.body_mass, model.body_ipos, model.geom_friction)
+        model = model.tree_replace({"body_mass": body_mass, "body_ipos": body_ipos, "geom_friction": geom_friction})
+        if servo_force > 0:
+
+            @jax.vmap
+            def force(key):
+                f = jax.random.uniform(jax.random.fold_in(key, 0x5E), (m.nu,), minval=1 - servo_force, maxval=1 + servo_force)
+                return jp.asarray(m.actuator_forcerange) * f[:, None]
+
+            model = model.tree_replace({"actuator_forcerange": force(rng)})
+            in_axes = in_axes.tree_replace({"actuator_forcerange": 0})
+        return model, in_axes
+
+    domain_randomize._qroot = True
+    randomize.domain_randomize = domain_randomize  # runner.py looks it up when the runner is built
+
+
+def imu_delay(max_steps: int | None = None) -> None:
+    """Delay the gyro and accelerometer the policy sees, by 0 .. imu_max_delay - 1 control steps
+    (a fresh draw each step, as upstream draws its IMU delay). Call after install().
+
+    Upstream's noise_config has imu_min_delay / imu_max_delay, but _get_obs applies the delay only
+    to the noisy gravity vector, which is not in the observation: the policy's gyro (obs 0:3) and
+    accelerometer (obs 3:6) are never delayed. On Qroot the IMU comes through the RB3 sensor hub
+    and a text-parsing subprocess (robot/imu_qsh.py), so this matters more than on the Pi."""
+    import jax
+    import jax.numpy as jp
+    from playground.open_duck_mini_v2 import joystick
+
+    if getattr(joystick.Joystick._get_obs, "_qroot_imu_delay", False):
+        return
+    upstream_get_obs = joystick.Joystick._get_obs
+
+    def _get_obs(self, data, info, contact):
+        obs = upstream_get_obs(self, data, info, contact)
+        cfg = self._config.noise_config
+        lo, hi = int(cfg.imu_min_delay), int(cfg.imu_max_delay) if max_steps is None else max_steps + 1
+        imu = obs["state"][:6]  # noisy gyro (3) + noisy accelerometer (3), as the policy sees them
+        hist = info.get("qroot_imu_history")
+        hist = jp.tile(imu, max(hi, 1)) if hist is None else jp.roll(hist, 6).at[:6].set(imu)
+        info["qroot_imu_history"] = hist
+        info["rng"], key = jax.random.split(info["rng"])
+        delayed = hist.reshape((-1, 6))[jax.random.randint(key, (), lo, max(hi, lo + 1))]
+        # the critic's privileged_state keeps the undelayed values (it only exists in training)
+        return {**obs, "state": obs["state"].at[:6].set(delayed)}
+
+    _get_obs._qroot_imu_delay = True
+    _get_obs._qroot_zero_contacts = getattr(upstream_get_obs, "_qroot_zero_contacts", False)
+    joystick.Joystick._get_obs = _get_obs
+
+
 def add_visuals(xml: str, spec: dict) -> str:
     """Add massless, non-colliding local-frame boxes for a visible packaging comparison."""
     import numpy as np
@@ -357,6 +460,42 @@ def main() -> int:
     )
     p.add_argument("--payload-file", type=Path, help="JSON list of body, kg, offset and optional size (metres)")
     p.add_argument("--visuals-file", type=Path, help="Massless local-frame box overlays for visual comparison")
+    p.add_argument(
+        "--dr",
+        choices=("qroot", "upstream"),
+        default=_env_var("DR", "qroot"),
+        help="train: 'qroot' = torso mass/CoM on trunk_assembly and friction on the floor (default); "
+        "'upstream' = upstream's ids, which land on the massless 'base' body and a trunk visual geom",
+    )
+    p.add_argument("--trunk-mass-kg", type=float, default=0.2, help="train, --dr qroot: trunk mass +U(-x, x) kg")
+    p.add_argument(
+        "--trunk-com-mm",
+        type=float,
+        nargs=3,
+        default=(15.0, 10.0, 10.0),
+        metavar=("X", "Y", "Z"),
+        help="train, --dr qroot: trunk CoM offset per axis +U(-v, v) mm, trunk axes",
+    )
+    p.add_argument(
+        "--imu-delay",
+        choices=("on", "off"),
+        default=_env_var("IMU_DELAY", "on"),
+        help="train: delay the policy's gyro/accelerometer by upstream's imu_min/max_delay (default on); "
+        "'off' = upstream behaviour (no delay on them)",
+    )
+    p.add_argument(
+        "--imu-max-delay",
+        type=int,
+        default=None,
+        help="train, --imu-delay on: largest delay in control steps (default: upstream's, 2 = 40 ms)",
+    )
+    p.add_argument(
+        "--servo-force-dr",
+        type=float,
+        default=0.0,
+        help="train, --dr qroot: each servo's force limit x U(1-x, 1+x) (default 0 = off; e.g. 0.2)",
+    )
+    p.add_argument("--train-seed", type=int, default=None, help="train: PPO seed (default: upstream's)")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("check")
     t = sub.add_parser("train", help="upstream runner.py; remaining args are passed through")
@@ -371,7 +510,16 @@ def main() -> int:
     g.add_argument("--seed", type=int, default=0)
     g.add_argument("--viewer", action="store_true", help="show the gate in real time")
     g.add_argument("--manual-push", action="store_true", help="use P/I/J/K/L in the viewer for kicks")
-    args = p.parse_args()
+    # argparse.REMAINDER in a subparser rejects a leading option ("train --env joystick ..." fails with
+    # "unrecognized arguments: --env"), so split off everything after "train" and pass it through as is.
+    argv = sys.argv[1:]
+    rest = []
+    if "train" in argv:
+        i = argv.index("train")
+        argv, rest = argv[: i + 1], argv[i + 1 :]
+    args = p.parse_args(argv)
+    if args.cmd == "train":
+        args.rest = rest
     try:
         payloads = [servo_model.Payload(row[0], float(row[1]), tuple(map(float, row[2:]))) for row in args.payload]
         if args.payload_file:
@@ -399,6 +547,38 @@ def main() -> int:
     if args.foot_contacts == "zero":
         zero_foot_contacts()
         print("foot contacts: zeroed in the policy observation (no foot switches)", file=sys.stderr)
+    if args.cmd == "train":
+        if args.dr == "qroot":
+            if args.trunk_mass_kg < 0 or min(args.trunk_com_mm) < 0:
+                p.error("trunk randomization ranges must be nonnegative")
+            if not 0 <= args.servo_force_dr < 1:
+                p.error("--servo-force-dr must be in [0, 1)")
+            qroot_randomization(args.trunk_mass_kg, args.trunk_com_mm, args.servo_force_dr)
+            print(
+                f"DR: {servo_model.TRUNK} mass +U(-{args.trunk_mass_kg}, {args.trunk_mass_kg}) kg, "
+                f"CoM +U(-v, v) mm with v={list(args.trunk_com_mm)}; floor friction U{FLOOR_FRICTION}; "
+                f"servo force x U(1 -/+ {args.servo_force_dr})",
+                file=sys.stderr,
+            )
+        elif args.servo_force_dr:
+            p.error("--servo-force-dr needs --dr qroot")
+        if args.imu_delay == "on":
+            if args.imu_max_delay is not None and args.imu_max_delay < 0:
+                p.error("--imu-max-delay must be >= 0")
+            imu_delay(args.imu_max_delay)
+            print(f"IMU delay: on the policy's gyro + accelerometer, max {args.imu_max_delay if args.imu_max_delay is not None else 'upstream (2)'} steps", file=sys.stderr)
+        if args.train_seed is not None:
+            from mujoco_playground.config import locomotion_params
+
+            upstream_cfg = locomotion_params.brax_ppo_config
+
+            def seeded(name):
+                cfg = upstream_cfg(name)
+                cfg.seed = args.train_seed
+                return cfg
+
+            locomotion_params.brax_ppo_config = seeded  # common/runner.py calls it through the module
+            print(f"PPO seed: {args.train_seed}", file=sys.stderr)
     return {"check": cmd_check, "train": cmd_train, "view": cmd_view, "gate": cmd_gate}[args.cmd](profile, args)
 
 

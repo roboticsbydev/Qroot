@@ -1,0 +1,8 @@
+qroot_commit=9392435e8d565a7db36cbd5cce335ae3ea9fad9e
+playground_commit=b9be205ac64488c23504ca42e5ec790337adeec3
+task=flat_terrain_backlash steps=300000000 env=joystick servo=sts3235 foot_contacts=zero dr=qroot imu_delay=off sim_args=--train-seed 1 restore=none payload=/mnt/data2/qroot/Qroot/training/payloads/qroot_v2.json started=2026-12-02T08:28:10+00:00
+payload_sha256=209863cb21c3a6c5999986ecc48243c353d082f52808b659f6d894e904cac450
+NVIDIA A100-SXM4-80GB
+training_lock_sha256=e30dbba7dd5e2552fa886a595d8ac733d253f22b720fc7bdd9d216fb4d71b4be
+playground==0.0.5 mujoco==3.3.5 mujoco-mjx==3.3.5 jax==0.5.3 jaxlib==0.5.3 brax==0.14.2
+finished 2026-12-02T09:24:58+00:00

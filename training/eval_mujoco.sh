@@ -9,4 +9,5 @@ ONNX="${1:-$REPO/upstream/Open_Duck_Mini/BEST_WALK_ONNX_2.onnx}"
 ONNX="$(realpath "$ONNX")"
 [ -f "$ONNX" ] || { echo "not found: $ONNX (tools/fetch_policy.sh downloads the upstream one)" >&2; exit 1; }
 cd "$PG"
-uv run playground/open_duck_mini_v2/mujoco_infer.py -o "$ONNX"
+# -m from the submodule root: upstream's own `playground` package isn't installed in the pinned env
+uv run --project "$REPO/training" python -m playground.open_duck_mini_v2.mujoco_infer -o "$ONNX"

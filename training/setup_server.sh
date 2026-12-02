@@ -18,9 +18,10 @@ if ! command -v uv >/dev/null; then
   export PATH="$HOME/.local/bin:$PATH"
 fi
 
-cd "$PG"
-uv sync
-uv run python - <<'EOF'
+# Pinned environment (training/pyproject.toml + training/uv.lock), not the submodule's unpinned one:
+# a fresh resolve of upstream's deps picks MuJoCo Playground 1.x, which upstream's code can't import.
+uv sync --project "$REPO/training" --extra cuda
+uv run --project "$REPO/training" python - <<'EOF'
 import jax
 devs = jax.devices()
 print("JAX devices:", devs)

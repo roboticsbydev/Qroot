@@ -26,18 +26,30 @@ args=(--env "$ENV_NAME" --task "$TASK" --num_timesteps "$STEPS" --output_dir "$O
 {
   echo "qroot_commit=$(git -C "$REPO" rev-parse HEAD 2>/dev/null || echo none)"
   echo "playground_commit=$(git -C "$PG" rev-parse HEAD)"
-  echo "task=$TASK steps=$STEPS env=$ENV_NAME servo=$SERVO foot_contacts=${FOOT_CONTACTS:-zero} payload=$PAYLOAD started=$(date -Is)"
+  echo "task=$TASK steps=$STEPS env=$ENV_NAME servo=$SERVO foot_contacts=${FOOT_CONTACTS:-zero} dr=${QROOT_DR:-${JERO_DR:-qroot}} imu_delay=${QROOT_IMU_DELAY:-${JERO_IMU_DELAY:-on}} sim_args=\"${QROOT_SIM_ARGS:-${JERO_SIM_ARGS:-}}\" restore=${RESTORE:-none} payload=$PAYLOAD started=$(date -Is)"
   [ "$PAYLOAD" != none ] && echo "payload_sha256=$(sha256sum "$PAYLOAD" | cut -d' ' -f1)"
   nvidia-smi --query-gpu=name --format=csv,noheader
+  echo "training_lock_sha256=$(sha256sum "$REPO/training/uv.lock" | cut -d' ' -f1)"
+  uv run --project "$REPO/training" python -c \
+    "import importlib.metadata as m; print(' '.join(f'{p}=={m.version(p)}' for p in ('playground','mujoco','mujoco-mjx','jax','jaxlib','brax')))"
 } > "$OUT/run_info.txt"
 
+# Refuse to train on the CPU by accident (e.g. after a plain `uv sync` dropped the CUDA extra).
+if command -v nvidia-smi >/dev/null; then
+  uv run --project "$REPO/training" python -c "import jax, sys; sys.exit(0 if any(d.platform == 'gpu' for d in jax.devices()) else 'JAX does not see the GPU: run uv sync --project training --extra cuda')"
+fi
+
 cd "$PG"
-echo "run dir: $OUT   (tensorboard: cd $PG && uv run tensorboard --logdir $OUT)"
+echo "run dir: $OUT   (tensorboard: uv run --project $REPO/training tensorboard --logdir $OUT)"
 sim=(--servo "$SERVO" --foot-contacts "${FOOT_CONTACTS:-zero}")
+# extra qroot_sim options (old name JERO_SIM_ARGS still works), e.g. QROOT_SIM_ARGS="--servo-force-dr 0.2 --imu-max-delay 3 --train-seed 1"
+SIM_ARGS="${QROOT_SIM_ARGS:-${JERO_SIM_ARGS:-}}"
+# shellcheck disable=SC2206
+[ -n "$SIM_ARGS" ] && sim+=($SIM_ARGS)
 if [ "$PAYLOAD" != none ]; then
   cp "$PAYLOAD" "$OUT/payload.json"
   sim+=(--payload-file "$PAYLOAD")
 fi
-uv run python "$REPO/training/qroot_sim.py" "${sim[@]}" train "${args[@]}" 2>&1 | tee "$OUT/train.log"
+uv run --project "$REPO/training" python "$REPO/training/qroot_sim.py" "${sim[@]}" train "${args[@]}" 2>&1 | tee "$OUT/train.log"
 echo "finished $(date -Is)" >> "$OUT/run_info.txt"
 find "$OUT" -maxdepth 1 -name '*.onnx' -printf '%T@ %p\n' | sort -rn | head -3 | cut -d' ' -f2-

@@ -1,0 +1,38 @@
+# Pinned environment for the Qroot training scripts (qroot_sim.py, qroot_payload.py, train.sh).
+#
+# Upstream Open_Duck_Playground leaves its dependencies unpinned and has no lock file, and the
+# current MuJoCo Playground release (1.x) no longer has `mujoco_playground._src.collision`, which
+# upstream's joystick.py imports. So a fresh `uv sync` in the submodule fails. This project pins
+# the versions known to work with the pinned upstream commit, without editing the submodule.
+# The upstream `playground` package (its own code) is imported from the submodule by qroot_sim.py.
+#
+#   uv sync --project training --extra cuda      # GPU training box (CUDA 12)
+#   uv sync --project training                   # CPU only: check / gate / view
+[project]
+name = "qroot-training"
+version = "0.1.0"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "playground==0.0.5",       # MuJoCo Playground (module mujoco_playground)
+    "mujoco==3.3.5",
+    "mujoco-mjx==3.3.5",
+    "jax==0.5.3",
+    "jaxlib==0.5.3",
+    "brax==0.14.2",
+    "flax==0.10.6",
+    "jaxtyping>=0.2.38",
+    "matplotlib>=3.10.0",
+    "mediapy>=1.2.2",
+    "onnxruntime>=1.20.1",
+    "pygame>=2.6.1",
+    "tensorflow>=2.18.0",      # ONNX export of checkpoints (upstream export_onnx.py)
+    "tf2onnx>=1.16.1",
+    "tensorboard>=2.18.0",     # docs/training_handoff.md: monitor with tensorboard
+    "framesviewer>=1.0.2",
+]
+
+[project.optional-dependencies]
+cuda = ["jax[cuda12]==0.5.3"]
+
+[tool.uv]
+package = false
