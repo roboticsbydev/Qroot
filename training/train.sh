@@ -34,6 +34,11 @@ args=(--env "$ENV_NAME" --task "$TASK" --num_timesteps "$STEPS" --output_dir "$O
     "import importlib.metadata as m; print(' '.join(f'{p}=={m.version(p)}' for p in ('playground','mujoco','mujoco-mjx','jax','jaxlib','brax')))"
 } > "$OUT/run_info.txt"
 
+# Refuse to train on the CPU by accident (e.g. after a plain `uv sync` dropped the CUDA extra).
+if command -v nvidia-smi >/dev/null; then
+  uv run --project "$REPO/training" python -c "import jax, sys; sys.exit(0 if any(d.platform == 'gpu' for d in jax.devices()) else 'JAX does not see the GPU: run uv sync --project training --extra cuda')"
+fi
+
 cd "$PG"
 echo "run dir: $OUT   (tensorboard: uv run --project $REPO/training tensorboard --logdir $OUT)"
 sim=(--servo "$SERVO" --foot-contacts "${FOOT_CONTACTS:-zero}")
