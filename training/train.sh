@@ -26,7 +26,7 @@ args=(--env "$ENV_NAME" --task "$TASK" --num_timesteps "$STEPS" --output_dir "$O
 {
   echo "qroot_commit=$(git -C "$REPO" rev-parse HEAD 2>/dev/null || echo none)"
   echo "playground_commit=$(git -C "$PG" rev-parse HEAD)"
-  echo "task=$TASK steps=$STEPS env=$ENV_NAME servo=$SERVO foot_contacts=${FOOT_CONTACTS:-zero} dr=${QROOT_DR:-${JERO_DR:-qroot}} imu_delay=${QROOT_IMU_DELAY:-${JERO_IMU_DELAY:-on}} sim_args="${QROOT_SIM_ARGS:-${JERO_SIM_ARGS:-}}" restore=${RESTORE:-none} payload=$PAYLOAD started=$(date -Is)"
+  echo "task=$TASK steps=$STEPS env=$ENV_NAME servo=$SERVO foot_contacts=${FOOT_CONTACTS:-zero} dr=${QROOT_DR:-${JERO_DR:-qroot}} imu_delay=${QROOT_IMU_DELAY:-${JERO_IMU_DELAY:-on}} sim_args=\"${QROOT_SIM_ARGS:-${JERO_SIM_ARGS:-}}\" restore=${RESTORE:-none} payload=$PAYLOAD started=$(date -Is)"
   [ "$PAYLOAD" != none ] && echo "payload_sha256=$(sha256sum "$PAYLOAD" | cut -d' ' -f1)"
   nvidia-smi --query-gpu=name --format=csv,noheader
   echo "training_lock_sha256=$(sha256sum "$REPO/training/uv.lock" | cut -d' ' -f1)"
