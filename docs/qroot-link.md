@@ -38,5 +38,5 @@ Frames are at most 1024 B; a typical one is about 200 B.
 ## Known limits
 
 - There's no replay protection across sessions: someone who captured signed frames could replay an old session.
-  That's acceptable on a controlled demo network. Use your own router/hotspot anyway (see demo-day.md).
+  That's acceptable on a controlled demo network. Use your own router or hotspot anyway.
 - There's no telemetry back-channel yet. The robot's health is only visible in `journalctl -u jero-walk`.
