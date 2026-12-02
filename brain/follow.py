@@ -4,8 +4,8 @@
 The control law (``FollowController``) is plain Python and unit-tested; the detector is
 pluggable (see ``detectors.py``). Start with ``--dry-run`` to watch commands without moving.
 
-    python brain/follow.py jero.local --camera 0 --dry-run
-    python brain/follow.py jero.local --camera "nvarguscamerasrc ! ... ! appsink"   # CSI via GStreamer
+    python brain/follow.py <robot-ip> --camera 0 --dry-run
+    python brain/follow.py <robot-ip> --camera "nvarguscamerasrc ! ... ! appsink"   # CSI via GStreamer
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("host")
     p.add_argument("--port", type=int, default=5005)
-    p.add_argument("--key", default=os.path.expanduser("~/.config/jero/link.key"))
+    p.add_argument("--key", default=os.path.expanduser("~/.config/qroot/link.key"))
     p.add_argument("--camera", default="0", help="index, file, or GStreamer pipeline")
     p.add_argument("--detector", default="hog", choices=["hog"], help="add yours in detectors.py")
     p.add_argument("--dry-run", action="store_true", help="print commands, don't send")
@@ -43,12 +43,12 @@ def main():
 
     detector = make_detector(args.detector)
     ctrl = FollowController()
-    duck = None
+    robot = None
     if not args.dry_run:
         from qroot_link import QrootClient, load_key
 
         key = None if args.key.lower() == "none" else load_key(args.key)
-        duck = QrootClient(args.host, args.port, key=key).start()
+        robot = QrootClient(args.host, args.port, key=key).start()
 
     try:
         while True:
@@ -57,8 +57,8 @@ def main():
                 break
             target, box = detector(frame)
             vx, wz = ctrl.update(target)
-            if duck:
-                duck.drive(vx=vx, wz=wz)
+            if robot:
+                robot.drive(vx=vx, wz=wz)
             else:
                 print(f"target={target} -> vx={vx:+.3f} wz={wz:+.3f}")
             if args.show:
@@ -71,8 +71,8 @@ def main():
     except KeyboardInterrupt:
         pass
     finally:
-        if duck:
-            duck.close()
+        if robot:
+            robot.close()
         cap.release()
 
 

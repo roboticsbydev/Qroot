@@ -8,7 +8,7 @@
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-RUNTIME="${JERO_RUNTIME_DIR:-$HOME/Open_Duck_Mini_Runtime}"
+RUNTIME="${QROOT_RUNTIME_DIR:-${JERO_RUNTIME_DIR:-$HOME/Open_Duck_Mini_Runtime}}"
 [ -d "$RUNTIME" ] || RUNTIME="$REPO/upstream/Open_Duck_Mini_Runtime"
 PORT=/dev/ttyACM0
 FROM=""

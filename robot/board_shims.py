@@ -11,7 +11,7 @@ Foot switches (the policy reads them as two of its 101 inputs):
               runs; in sim it recovers from pushes less well (5/8 vs 8/8 with real switches).
   - ``gpiod``: two GPIO lines via libgpiod (Linux character device), switch to GND, line
               pulled up, pressed = 0, same logic as upstream. Lines are set in
-              ~/.config/jero/board.json or with --feet-chip / --feet-lines.
+              ~/.config/qroot/board.json or with --feet-chip / --feet-lines.
 Eyes, antennas and the projector are expression features (duck_config.json: all false); their
 stand-ins raise if anything tries to use them, rather than silently doing nothing.
 """
@@ -25,7 +25,7 @@ import types
 from pathlib import Path
 
 log = logging.getLogger("qroot.board")
-CONFIG_PATH = Path.home() / ".config" / "jero" / "board.json"
+CONFIG_PATH = Path.home() / ".config" / "qroot" / "board.json"
 
 
 def detect() -> str:

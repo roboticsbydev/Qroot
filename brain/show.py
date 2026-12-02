@@ -8,7 +8,7 @@ Follows the dashboard's events (brain/eyes.py, /api/events). For each button:
   capture       the dashboard takes the photo; Qroot says "Say cheese!" and "Got it!"
   stop          stops any motion at once
 
-Speech: ElevenLabs (~/.config/jero/elevenlabs.env), every line cached in ~/.cache/jero/show-tts so a
+Speech: ElevenLabs (~/.config/qroot/elevenlabs.env), every line cached in ~/.cache/qroot/show-tts so a
 line said once plays offline after; played with pw-play/aplay. Motion: over the Qroot link to the walk
 (robot/qroot.sh running, Cross pressed to unpause). Runs in jero-speech's environment:
 
@@ -42,7 +42,7 @@ from skills import SkillExecutor, plan_for
 from tts_elevenlabs import ElevenLabsTTS
 
 log = logging.getLogger("qroot.show")
-CACHE = Path.home() / ".cache" / "jero" / "show-tts"
+CACHE = Path.home() / ".cache" / "qroot" / "show-tts"
 LINES = {
     "hi": "Hi everyone! I'm Qroot. Nice to meet you!",
     "dance_ask": "Would you like to see me dance?",
@@ -217,14 +217,14 @@ def main() -> int:
     p.add_argument("--dashboard", default="http://127.0.0.1:8080")
     p.add_argument("--host", default="127.0.0.1", help="robot running qroot_walk.py with the link on")
     p.add_argument("--port", type=int, default=5005)
-    p.add_argument("--key", default=os.path.expanduser("~/.config/jero/link.key"))
+    p.add_argument("--key", default=os.path.expanduser("~/.config/qroot/link.key"))
     p.add_argument("--dry-run", action="store_true", help="speak and show text, only log motions")
     args = p.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
     voice = Voice(ElevenLabsTTS.from_settings())
     if voice.tts is None:
-        log.warning("no ElevenLabs key (~/.config/jero/elevenlabs.env): lines are shown, not spoken")
+        log.warning("no ElevenLabs key (~/.config/qroot/elevenlabs.env): lines are shown, not spoken")
     log.info("voice: %d/%d lines ready (cached in %s)", voice.prerender(LINES.values()), len(LINES), voice.cache)
     if args.dry_run:
         client = LogClient()

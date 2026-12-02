@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Emergency pause from any laptop on the robot's network. Keep this one command ready at the demo.
 
-    python tools/estop.py jero.local            # pause the walk (resume with Xbox A or --resume)
-    python tools/estop.py jero.local --resume
+    python tools/estop.py <robot-ip>            # <robot-ip>: hostname -I on the robot; pause the walk (resume with Xbox A or --resume)
+    python tools/estop.py <robot-ip> --resume
 """
 
 import argparse
@@ -20,7 +20,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("host")
     p.add_argument("--port", type=int, default=5005)
-    p.add_argument("--key", default=os.path.expanduser("~/.config/jero/link.key"))
+    p.add_argument("--key", default=os.path.expanduser("~/.config/qroot/link.key"))
     p.add_argument("--resume", action="store_true", help="send an 'A' press (toggles pause)")
     args = p.parse_args()
 

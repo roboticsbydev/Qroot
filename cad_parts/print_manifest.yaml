@@ -334,23 +334,6 @@ parts:
     group: d455_head_tests
     print_rotation: [180.0, 0.0, 0.0]
     rotation_source: bambu studio auto-orient
-  d455_test_strip:
-    file: 03_qroot_custom/d455_test_strip/d455_test_strip.step
-    group: d455_test_strip_tests
-    print_rotation: [90.0, 0.0, 0.0]
-    rotation_source: bambu studio auto-orient
-  d455_test_strip_flat:
-    file: 03_qroot_custom/d455_test_strip/d455_test_strip_flat.step
-    group: d455_test_strip_tests
-    print_rotation: [90.0, 0.0, -0.0]
-    rotation_source: bambu studio auto-orient
-  head_face_draft:
-    file: 03_qroot_custom/head_face_draft.stl
-    group: misc
-    print_rotation: [0, 0, 0]
-    rotation_source: guessed
-    skip: true
-    skip_reason: 'reference/draft, not a print part (set skip: false to inspect)'
   1x_trunk_bottom_6002z:
     file: 05_bearing_6002z/bambu_hip_6002z/1x_trunk_bottom_6002z.stl
     group: bambu_hip_6002z
@@ -361,20 +344,6 @@ parts:
     group: bambu_hip_6002z
     print_rotation: [0.0, 90.0, 0.0]
     rotation_source: bambu studio auto-orient
-  head_6002z:
-    file: 05_bearing_6002z/head_6002z.step
-    group: 05_bearing_6002z
-    skip: true
-    skip_reason: 'not used: the printed D455 head (head_d455) has its own 6002Z seat'
-    print_rotation: [45.0, 90.0, 0.0]
-    rotation_source: bambu studio auto-orient
-  head_face_draft_6002z:
-    file: 05_bearing_6002z/head_face_draft_6002z.step
-    group: 05_bearing_6002z
-    print_rotation: [0, 0, 0]
-    rotation_source: guessed
-    skip: true
-    skip_reason: 'reference/draft, not a print part (set skip: false to inspect)'
   head_yaw_to_roll_6002z:
     file: 05_bearing_6002z/head_yaw_to_roll_6002z.step
     group: 05_bearing_6002z

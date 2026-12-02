@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Keyboard teleop over the Qroot link. Works over SSH (plain terminal, no GUI).
 
-    python brain/teleop.py jero.local
+    python brain/teleop.py <robot-ip>
 
     w/s   forward / back          a/d   turn left / right      q/e  strafe left / right
     i/k   head pitch up / down    j/l   head yaw left / right
@@ -34,7 +34,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("host")
     p.add_argument("--port", type=int, default=5005)
-    p.add_argument("--key", default=os.path.expanduser("~/.config/jero/link.key"))
+    p.add_argument("--key", default=os.path.expanduser("~/.config/qroot/link.key"))
     args = p.parse_args()
 
     key = None if args.key.lower() == "none" else load_key(args.key)
@@ -42,7 +42,7 @@ def main():
 
     fd = sys.stdin.fileno()
     old = termios.tcgetattr(fd)
-    with QrootClient(args.host, args.port, key=key) as duck:
+    with QrootClient(args.host, args.port, key=key) as robot:
         try:
             tty.setcbreak(fd)
             print(__doc__)
@@ -72,16 +72,16 @@ def main():
                     elif ch == " ":
                         state.update(vx=0.0, vy=0.0, wz=0.0)
                     elif ch == "p":
-                        duck.press("A")
+                        robot.press("A")
                     elif ch == "b":
-                        duck.press("B")
+                        robot.press("B")
                     elif ch == "f":
-                        duck.press("X")
+                        robot.press("X")
                     elif ch == "x":
                         state.update(vx=0.0, vy=0.0, wz=0.0)
-                        duck.estop()
-                    duck.drive(state["vx"], state["vy"], state["wz"])
-                    duck.head(head_pitch=state["head_pitch"], head_yaw=state["head_yaw"])
+                        robot.estop()
+                    robot.drive(state["vx"], state["vy"], state["wz"])
+                    robot.head(head_pitch=state["head_pitch"], head_yaw=state["head_yaw"])
                     sys.stdout.write(
                         "\rvx={vx:+.2f} vy={vy:+.2f} wz={wz:+.2f} head p={head_pitch:+.2f} y={head_yaw:+.2f}   ".format(
                             **state
@@ -92,7 +92,7 @@ def main():
             pass
         finally:
             termios.tcsetattr(fd, termios.TCSADRAIN, old)
-            duck.stop()
+            robot.stop()
             time.sleep(0.1)
     print("\nstopped")
 

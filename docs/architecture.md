@@ -6,7 +6,7 @@ Diagrams, interface contracts and decisions D8 onwards are in [`architecture/REA
 
 | # | Decision | Why |
 |---|---|---|
-| D1 | Build Open Duck Mini v2 as-is, not Bimo or Microduck | Bimo's CAD and controller PCB aren't published, and its kit ships EU/US only. Microduck's hardware isn't open. ODM v2 has public STLs, an off-the-shelf BOM and a policy that already walks. |
+| D1 | Build the upstream open biped as-is (see Credits in the README), not Bimo or Microduck | Bimo's CAD and controller PCB aren't published, and its kit ships EU/US only. Microduck's hardware isn't open. The upstream design has public STLs, an off-the-shelf BOM and a policy that already walks. |
 | D2 | Keep the Pi Zero 2 W as the onboard computer | The pre-built image, runtime and `BEST_WALK_ONNX_2` are validated on this exact hardware. Any change to mass or centre of mass means retraining. |
 | D3 | Jetson Orin Nano Super stays **off-board** for 10 Oct | It needs 9–20 V input (the pack is 2S, 7.4 V), measures ~100×79×21 mm (won't fit the head) and would shift the CoM. Onboard is a post-event v2 project. |
 | D4 | Brain → robot over UDP at 20 Hz with a TTL | Stateless and loss-tolerant. If the brain dies, the robot drops to a zero command within `ttl_ms` (500 ms). |
@@ -37,7 +37,7 @@ vx ±0.15 m/s, vy ±0.2 m/s, wz ±1.0 rad/s.
 |---|---|
 | Brain crashes / Wi-Fi drops | Command goes stale after the TTL → zero velocity (steps in place). |
 | Xbox pad disconnects | Link keeps working. With `--no-xbox`, the robot starts without a pad. |
-| Robot is misbehaving | Xbox `A`, or `tools/estop.py jero.local` → `RLWalk.paused = True`. |
+| Robot is misbehaving | Xbox `A`, or `tools/estop.py <robot-ip>` → `RLWalk.paused = True`. |
 | Wrong or unsigned sender | Frame dropped (counted in `Receiver.dropped`). |
 | Battery sag | Upstream has no low-voltage cutoff. The BMS cuts at cell level, so watch pack voltage (`scripts/check_voltage.py`). |
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Set up Qroot on a Pi Zero 2 W that runs the pre-built Open Duck image (runtime v2 branch).
+# Set up Qroot on a Pi Zero 2 W that runs the upstream runtime's pre-built image (runtime v2 branch).
 # Idempotent: re-running only fills in what is missing. Never overwrites duck_config.json or keys.
 #
 #   ssh bdxv2@bdxv2.local
@@ -9,8 +9,8 @@ set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VENV="${VENV:-$HOME/.virtualenvs/open-duck-mini-runtime}"
-RUNTIME="${JERO_RUNTIME_DIR:-$HOME/Open_Duck_Mini_Runtime}"
-KEY_DIR="$HOME/.config/jero"
+RUNTIME="${QROOT_RUNTIME_DIR:-${JERO_RUNTIME_DIR:-$HOME/Open_Duck_Mini_Runtime}}"
+KEY_DIR="$HOME/.config/qroot"
 KEY_FILE="$KEY_DIR/link.key"
 POLICY_URL="https://raw.githubusercontent.com/apirrone/Open_Duck_Mini/b23317a485b3cec7d8417f352478778b3475173c/BEST_WALK_ONNX_2.onnx"
 REPLACE_AUTOSTART=0
@@ -29,7 +29,7 @@ warn() { printf 'WARN: %s\n' "$*" >&2; }
 [ "$(uname -m)" = "aarch64" ] || warn "not aarch64: this script targets the Pi Zero 2 W image"
 
 step "Checking runtime + venv"
-[ -f "$RUNTIME/scripts/v2_rl_walk_mujoco.py" ] || { echo "runtime not found at $RUNTIME (set JERO_RUNTIME_DIR)" >&2; exit 1; }
+[ -f "$RUNTIME/scripts/v2_rl_walk_mujoco.py" ] || { echo "runtime not found at $RUNTIME (set QROOT_RUNTIME_DIR)" >&2; exit 1; }
 [ -x "$VENV/bin/python" ] || { echo "venv not found at $VENV (set VENV=...)" >&2; exit 1; }
 echo "runtime: $RUNTIME"
 echo "venv:    $VENV"
@@ -45,7 +45,7 @@ if [ -f "$KEY_FILE" ]; then
 else
   mkdir -p "$KEY_DIR" && chmod 700 "$KEY_DIR"
   "$REPO/tools/gen_link_key.sh" "$KEY_FILE"
-  echo "Copy this key to the brain (Jetson/laptop) as ~/.config/jero/link.key:"
+  echo "Copy this key to the brain (Jetson/laptop) as ~/.config/qroot/link.key:"
   cat "$KEY_FILE"
 fi
 
@@ -76,29 +76,29 @@ else
   echo "added: $RULE"
 fi
 
-step "systemd unit jero-walk.service"
+step "systemd unit qroot-walk.service"
 sed -e "s|@USER@|$USER|g" -e "s|@HOME@|$HOME|g" -e "s|@REPO@|$REPO|g" -e "s|@VENV@|$VENV|g" \
-  "$REPO/robot/systemd/jero-walk.service" | sudo tee /etc/systemd/system/jero-walk.service >/dev/null
-if [ ! -f /etc/default/jero-walk ]; then
-  echo 'JERO_WALK_ARGS=""' | sudo tee /etc/default/jero-walk >/dev/null
+  "$REPO/robot/systemd/qroot-walk.service" | sudo tee /etc/systemd/system/qroot-walk.service >/dev/null
+if [ ! -f /etc/default/qroot-walk ]; then
+  echo 'QROOT_WALK_ARGS=""' | sudo tee /etc/default/qroot-walk >/dev/null
 fi
 sudo systemctl daemon-reload
-echo "installed (not enabled). Start manually: sudo systemctl start jero-walk"
+echo "installed (not enabled). Start manually: sudo systemctl start qroot-walk"
 
 if [ "$REPLACE_AUTOSTART" = 1 ]; then
-  step "Replacing upstream foot-switch autostart with jero-walk"
+  step "Replacing upstream foot-switch autostart with qroot-walk"
   sudo systemctl disable --now open-duck-walk.service 2>/dev/null || true
-  sudo systemctl enable jero-walk.service
+  sudo systemctl enable qroot-walk.service
 fi
 
 step "Bluetooth for the PS4 pad (reconnects with the PS button after a reboot)"
 # AutoEnable: adapter powered at boot. ClassicBondedOnly=false: accept the pad's HID reconnect.
 sudo sed -i 's/^#\?AutoEnable=.*/AutoEnable=true/' /etc/bluetooth/main.conf
 sudo sed -i 's/^#\?ClassicBondedOnly=.*/ClassicBondedOnly=false/' /etc/bluetooth/input.conf
-sudo install -m 755 "$REPO/robot/qroot-bt-setup.sh" /usr/local/bin/jero-bt-setup
-sudo install -m 644 "$REPO/robot/systemd/jero-bt-connectable.service" /etc/systemd/system/
+sudo install -m 755 "$REPO/robot/qroot-bt-setup.sh" /usr/local/bin/qroot-bt-setup
+sudo install -m 644 "$REPO/robot/systemd/qroot-bt-connectable.service" /etc/systemd/system/
 sudo systemctl daemon-reload
-sudo systemctl enable --now jero-bt-connectable.service
+sudo systemctl enable --now qroot-bt-connectable.service
 echo "pair the pad once: SHARE+PS until it double-flashes, then in bluetoothctl:"
 echo "  btmgmt ssp on (pairing only) / scan on / pair <addr> / trust <addr> / connect <addr>, then btmgmt ssp off"
 

@@ -59,5 +59,4 @@ A checker measurement beats a reviewer's guess.
 | trunk_* , rb3_bracket, fan_holder, custom_board_tunnel | `cad_parts/03_qroot_custom/curvy_trunk/source_make_trunk2.py` |
 | head_*_d455, speaker_dock_test_slider | `cad_parts/03_qroot_custom/d455_head/make_d455_head.py` |
 | *_6002z | `cad_parts/05_bearing_6002z/make_6002z_parts.py` |
-| d455_test_strip* | `cad_parts/03_qroot_custom/d455_test_strip/make_d455_test_strip.py` |
 | leg_pod*, leg_pod_cap* | no script in the repo; edit the STEP |

@@ -9,7 +9,7 @@ Servos powered, robot on the floor. This tool:
   1. moves the robot into upstream's start pose (init_pos) over 3 s, like the walk does;
   2. you let it stand on the floor (steady it with a finger if needed, don't push);
   3. averages the IMU for 3 s and compares it with the sim reference below;
-  4. saves the difference as accel_offset in ~/.config/jero/imu.json, then releases torque.
+  4. saves the difference as accel_offset in ~/.config/qroot/imu.json, then releases torque.
 
     python ~/Qroot/tools/imu_tilt.py            # measure + save
     python ~/Qroot/tools/imu_tilt.py --no-save  # measure only

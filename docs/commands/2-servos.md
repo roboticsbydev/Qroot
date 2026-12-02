@@ -3,8 +3,8 @@
 Servo battery on. Nothing moves.
 
 ```bash
-python tools/bus_test.py --port /dev/jero-servo              # reads all 14 servos 300 times
-python tools/bus_test.py --port /dev/jero-servo --rounds 50  # quick version
+python tools/bus_test.py --port /dev/qroot-servo              # reads all 14 servos 300 times
+python tools/bus_test.py --port /dev/qroot-servo --rounds 50  # quick version
 ```
 
 Whole robot in one go (servos, IMU, policy timing, pad, camera, dashboard, speaker, mic, voice,
@@ -20,4 +20,4 @@ Stop the walk first: the bus test is skipped while `qroot.sh` holds the servo po
 |---|---|
 | `Pico not on USB` | replug the Pico's USB cable; `lsusb \| grep 2e8a` should list it |
 | `servos not answering` | servo battery off |
-| `/dev/jero-servo in use` | the walk is running: Ctrl+C it first |
+| `/dev/qroot-servo in use` | the walk is running: Ctrl+C it first |

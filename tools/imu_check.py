@@ -11,7 +11,7 @@ Steps (about 1 minute):
   2. tip nose DOWN 30-45 deg, hold -> finds robot +x
   3. tip LEFT side down, hold      -> checks accel y and gyro x signs
   4. turn LEFT (counter-clockwise seen from above) ~90 deg -> checks gyro z sign
-Writes axes + gyro bias to ~/.config/jero/imu.json. Exit code 0 only if every check passes.
+Writes axes + gyro bias to ~/.config/qroot/imu.json. Exit code 0 only if every check passes.
 """
 
 from __future__ import annotations

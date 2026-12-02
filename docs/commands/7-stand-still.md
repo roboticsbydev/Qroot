@@ -18,7 +18,7 @@ python brain/expressions.py curious --dry-run # sounds + printed poses, robot un
 Head follows your hand (dashboard terminal, instead of plain `eyes.py`):
 
 ```bash
-~/.virtualenvs/jero-vision/bin/python ~/Qroot/brain/eyes.py --follow
+~/.virtualenvs/qroot-vision/bin/python ~/Qroot/brain/eyes.py --follow
 ```
 
 **Fully still (no stepping):** press **Cross** to pause. The robot holds its last joint positions with
@@ -27,5 +27,5 @@ torque on but **does not balance**, so keep a hand near it.
 **Standing tilt correction** (once, if `rb3_dryrun.sh` says "no tilt correction"; walk stopped, robot on the floor):
 
 ```bash
-python tools/imu_tilt.py --port /dev/jero-servo
+python tools/imu_tilt.py --port /dev/qroot-servo
 ```

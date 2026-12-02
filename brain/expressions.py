@@ -11,7 +11,7 @@ be unpaused (Cross on the pad) for the head to move.
     python ~/Qroot/brain/expressions.py curious --dry-run   # sounds + printed poses, robot untouched
     python ~/Qroot/brain/expressions.py --export ~/sounds   # just write the sounds as WAVs
 
-Sounds are synthesised (numpy, no files to ship), cached as WAVs in ~/.cache/jero/sounds/ and
+Sounds are synthesised (numpy, no files to ship), cached as WAVs in ~/.cache/qroot/sounds/ and
 played with aplay (ALSA; --audio-device to pick one), else paplay / pw-play.
 """
 
@@ -39,7 +39,7 @@ from skills import HEAD_UP, NEUTRAL
 
 log = logging.getLogger("qroot.expressions")
 RATE = 22050
-CACHE = Path.home() / ".cache" / "jero" / "sounds"
+CACHE = Path.home() / ".cache" / "qroot" / "sounds"
 # qroot_link's head limits (rad); poses stay inside them with a margin, the robot clamps again
 LIMITS = {"neck_pitch": (-0.34, 1.1), "head_pitch": (-0.78, 0.3), "head_yaw": (-0.5, 0.5), "head_roll": (-0.5, 0.5)}
 
@@ -328,6 +328,11 @@ class PrintClient:
         self.drive()
 
 
+def _env_var(name: str, default: str | None = None) -> str | None:
+    """QROOT_<name> from the environment; the old JERO_<name> still works."""
+    return os.environ.get(f"QROOT_{name}", os.environ.get(f"JERO_{name}", default))
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("expression", nargs="?", choices=sorted(EXPRESSIONS), help="default with --loop: all of them")
@@ -335,8 +340,8 @@ def main() -> int:
     p.add_argument("--pause", type=float, default=6.0, help="--loop: seconds standing still between expressions")
     p.add_argument("--host", default="127.0.0.1", help="robot running qroot_walk.py with the link on")
     p.add_argument("--port", type=int, default=5005)
-    p.add_argument("--key", default=os.path.expanduser("~/.config/jero/link.key"))
-    p.add_argument("--audio-device", default=os.environ.get("JERO_AUDIO_DEVICE"), help="aplay -D device")
+    p.add_argument("--key", default=os.path.expanduser("~/.config/qroot/link.key"))
+    p.add_argument("--audio-device", default=_env_var("AUDIO_DEVICE"), help="aplay -D device")
     p.add_argument("--mute", action="store_true")
     p.add_argument("--dry-run", action="store_true", help="sounds + printed poses, robot untouched")
     p.add_argument("--export", metavar="DIR", help="write every sound as DIR/<name>.wav and exit")

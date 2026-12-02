@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Train a walking policy with the upstream recipe ("current win" in Open_Duck_Playground README),
-# on the Qroot model: STS3235 servo profile + the Qroot mass payload (training/jero_sim.py patches the XML).
+# on the Qroot model: STS3235 servo profile + the Qroot mass payload (training/qroot_sim.py patches the XML).
 # ONNX files are exported automatically next to each checkpoint in the run directory.
 #
 #   training/train.sh                                   # 300M steps, flat_terrain_backlash, qroot_v2 masses
@@ -38,6 +38,6 @@ if [ "$PAYLOAD" != none ]; then
   cp "$PAYLOAD" "$OUT/payload.json"
   sim+=(--payload-file "$PAYLOAD")
 fi
-uv run python "$REPO/training/jero_sim.py" "${sim[@]}" train "${args[@]}" 2>&1 | tee "$OUT/train.log"
+uv run python "$REPO/training/qroot_sim.py" "${sim[@]}" train "${args[@]}" 2>&1 | tee "$OUT/train.log"
 echo "finished $(date -Is)" >> "$OUT/run_info.txt"
 find "$OUT" -maxdepth 1 -name '*.onnx' -printf '%T@ %p\n' | sort -rn | head -3 | cut -d' ' -f2-

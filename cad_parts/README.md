@@ -15,8 +15,7 @@ restructured, this folder becomes the single source.
 | `Design/` | **Final, print-ready STLs only.** Slice from here. Nothing is written here while designing | STL |
 | `archive/` | Superseded designs and old drafts, moved here, never deleted (design machine only) | any |
 
-**In the git repo:** only `03_qroot_custom/` and `05_bearing_6002z/`, without the files over 20 MB
-(`head_6002z.step`, `head_face_draft_6002z.step`). `.gitignore` keeps the other folders on the design machine,
+**In the git repo:** only `03_qroot_custom/` and `05_bearing_6002z/`. `.gitignore` keeps the other folders on the design machine,
 so `make_d455_head.py` needs `04_reference_assembly/` and `cad-fit-check/` there to regenerate the head.
 
 ## Design/: what to print (2026-12-01)
@@ -34,7 +33,7 @@ Bambu Studio's auto-orient when slicing (`print_rotation` in `print_manifest.yam
 | `5_inside_electronics/` | rb3_bracket, fan_holder, battery2_cradle, custom_board_tunnel | rb3_bracket printed 2026-12-02, fan_holder and tunnel printed; **to print:** battery2_cradle. The tunnel is replaced once the custom-board plate is designed (later) |
 
 Not in Design yet, and why:
-- `head_6002z` isn't used: the D455 head has its own 6002Z seat. The neck shaft part `1x_head_yaw_to_roll_6002z` is in `3_head/` and replaces the stock `head_yaw_to_roll`, whose Ø19.8 shaft doesn't fit a 6002Z.
+- The D455 head has its own 6002Z seat, so the re-cut stock head (`head_6002z`) is not used (archived in `archive/old_drafts_2026-12-02/`). The neck shaft part `1x_head_yaw_to_roll_6002z` is in `3_head/` and replaces the stock `head_yaw_to_roll`, whose Ø19.8 shaft doesn't fit a 6002Z.
 - **Stock parts the new trunk replaces:** `body_front`, `body_back`, `body_middle_bottom`, `body_middle_top`.
 - **Stock head and expression parts: not needed** (user, 2026-12-02): `head`, `head_bot_sheet`, `left/right_cache`, eyes, antenna holders, bulb, flash parts and speaker parts. The D455 head and its speaker dock replace them. `battery_pack_lid` isn't needed either: the trunk's back plate closes the battery bay.
 
@@ -51,9 +50,7 @@ Not copied because of size or vendor origin (still in `cad/rb3_realsense/`): the
 |---|---|---|
 | `trunk_bottom_6002z` | 1x | Both hip seats 2 mm deeper (Ø32.2 x 9 mm). Floor lip 3.5 → **1.5 mm**, still backed by `body_middle_bottom` underneath |
 | `roll_motor_bottom_6002z` | 2x | Shaft Ø19.9 → **Ø14.9**, 7 → 9 mm long, 0.5 mm lead-in chamfer |
-| `head_6002z` | 1x | Neck seat 2 mm deeper (Ø32.2 x 9 mm). Old lip rebuilt 2 mm further out (1.9 mm, Ø28 hole) |
 | `head_yaw_to_roll_6002z` | 1x | Shaft Ø19.8 → **Ø14.8**, 2 mm longer |
-| `head_face_draft_6002z` | (draft) | Qroot's D455 head draft: it carries the same neck seat (shifted), re-cut the same way as `head` |
 
 Design rules used:
 - The flange-side face of each bearing did not move. The seat grew 2 mm *away* from the flange, so
@@ -69,31 +66,9 @@ Trade-offs to know:
   These shafts carry a leg each, so print them solid (100% infill or many perimeters).
 - The hip floor lip is now 1.5 mm thick.
 
-Checked: no other bearing seats exist in `02_mods_upstream/` or `03_qroot_custom/` beyond the head draft. Every part is watertight (`head_6002z` keeps 6 non-manifold edges from the upstream file, on the
-head top, away from the bearing). Profiles were re-measured, and no other part occupies the added material.
+The re-cut stock head (`head_6002z`) and the old D455 head draft (`head_face_draft`, `head_face_draft_6002z`) are superseded by the D455 head's own 6002Z seat and archived in `archive/old_drafts_2026-12-02/`, with the D455 aperture test strip and the redundant `bambu_hip_6002z.zip`. Every part is watertight. Profiles were re-measured, and no other part occupies the added material.
 
 The old `Jero_print_pack.zip` (with the **old** 20 mm versions of these four parts) is now in `archive/old_drafts_2026-12-01/`.
-
-## D455 aperture test strip (`03_qroot_custom/d455_test_strip/`)
-
-A 2 mm front wall with one flared opening per optical element: both IR imagers, the projector and RGB. Its job
-is to prove that a head face with the camera fully inside does not block any view before the head is redesigned.
-`make_d455_test_strip.py` regenerates it. All dimensions come from the D400 datasheet 337029-017, Fig. 10-12.
-
-- **Shape:** front face only. The openings are round: Ø16.8 outside, Ø12.2 inside. A field of 295 decorative
-  Ø1.2 holes sits on a 3 mm hex grid. A 3 mm lip hooks over the camera's front edge so the openings line up
-  with the lenses, with no screws. Set `RIM_DEPTH = 0` for a bare flat strip.
-- **Head mounting (later):** the camera's rear points are **M4**, max insertion 4 mm, 0.4 Nm.
-- **Check before printing:**
-  - The pill-shaped window is the projector, 37.5 mm from the left imager. RGB is 59 mm from it.
-  - The lens axis is at mid-height. The drawing does not dimension it, so set `LENS_Z` in the script if it is off.
-- **Printing:** print it outside face down in matte black, with no supports and a 0.4 mm nozzle.
-- **Test:**
-  1. In realsense-viewer, capture the same scene without the strip and then with it, emitter on.
-  2. Compare the IR streams for bright edge patches (projector light bouncing off a funnel wall).
-  3. Compare depth for new holes at the edges.
-  4. Compare RGB for dark corners.
-  5. If any of these show up, raise `HALF_H_DEG` or `PUPIL_BEHIND` and rebuild.
 
 ## Editing further
 

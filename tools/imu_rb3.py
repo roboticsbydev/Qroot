@@ -5,7 +5,7 @@ Nothing moves; servos can be off. Board mounted in the robot for --calibrate.
 
     python ~/Qroot/tools/imu_rb3.py --install     # once: Qualcomm's sensor tool + its permission (sudo)
     python ~/Qroot/tools/imu_rb3.py               # test: rate, gravity, gyro noise (keep it still)
-    python ~/Qroot/tools/imu_rb3.py --calibrate   # 4 guided poses -> ~/.config/jero/imu.json ("backend": "qsh")
+    python ~/Qroot/tools/imu_rb3.py --calibrate   # 4 guided poses -> ~/.config/qroot/imu.json ("backend": "qsh")
     python ~/Qroot/tools/imu_rb3.py --live        # watch the values while you tilt the robot
 
 The test checks (held still):

@@ -3,8 +3,8 @@
 Servo battery on, Pico plugged in, robot held or on a stand (feet off the ground).
 
 ```bash
-python tools/pose.py zero --port /dev/jero-servo   # every joint at 0 (servo 2048): horn check
-python tools/pose.py init --port /dev/jero-servo   # the standing start pose the walk uses
+python tools/pose.py zero --port /dev/qroot-servo   # every joint at 0 (servo 2048): horn check
+python tools/pose.py init --port /dev/qroot-servo   # the standing start pose the walk uses
 ```
 
 - Moves smoothly over 3 s (`--seconds 5` for slower), then holds.

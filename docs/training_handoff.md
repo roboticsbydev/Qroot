@@ -2,13 +2,13 @@
 
 Status 2026-12-02 · branch `rb3gen2` of `github.com/roboticsbydev/Qroot` · owner of the hardware decisions: Devansh.
 
-This retrain fits the walking policy to the Qroot build. The mechanics are the stock Open Duck Mini v2 legs and neck. The trunk, head and electronics are new and heavier.
+This retrain fits the walking policy to the Qroot build. The mechanics are the stock upstream legs and neck. The trunk, head and electronics are new and heavier.
 
 The recipe and the observation/action layout stay upstream's, so the ONNX file drops into the robot runtime unchanged. Only the model the policy trains on changes: masses, servo and foot contacts.
 
 ## 1. What changed on the robot
 
-| | Upstream Open Duck Mini v2 | Qroot |
+| | Upstream | Qroot |
 |---|---|---|
 | Computer | Raspberry Pi Zero 2 W | Qualcomm RB3 Gen 2 (135 g), in the trunk under the stock `trunk_top` |
 | Batteries | 2S pack, ~100 g | **two** 3S LiPo 108 × 33 × 25 mm, 178 g each: battery 1 for the servos, battery 2 for the RB3 at 12 V |
@@ -36,13 +36,13 @@ The kinematics are unchanged: the same joints, link lengths, joint axes and refe
    Frame: trunk body frame, mm, zero pose, x forward, y left, z up.
    - The payload also cancels the sts3235 profile's 60 g `extra_trunk_kg` placeholder, because the batteries are now modelled explicitly.
    - Leg masses: only the leg pods change. Each pod + cap (52.5 g) replaces a stock leg cover (49.2 g) on `knee_and_ankle_assembly` / `_3`, which moves with hip pitch.
-2. **Servo model: STS3235.** Use `training/servo_model.py`, profile `sts3235`, which `jero_sim.py` uses by default. It scales the upstream-identified STS3215 model by datasheet ratios:
+2. **Servo model: STS3235.** Use `training/servo_model.py`, profile `sts3235`, which `qroot_sim.py` uses by default. It scales the upstream-identified STS3215 model by datasheet ratios:
    - kp and force range ×1.54
    - max motor velocity 5.24 → 4.53 rad/s
    - +15.5 g per servo, at its joint
 
    This is **not identified on a rig**. If you can characterise one servo, replace these values; that's the biggest sim-to-real lever.
-3. **Foot contacts zeroed in the observation.** The policy input has 2 contact entries, and on Qroot they are always `[0, 0]`. `jero_sim.py --foot-contacts zero`, the default, feeds zeros to the policy in training and in the gate/viewer. Rewards and termination still use the true sim contacts.
+3. **Foot contacts zeroed in the observation.** The policy input has 2 contact entries, and on Qroot they are always `[0, 0]`. `qroot_sim.py --foot-contacts zero`, the default, feeds zeros to the policy in training and in the gate/viewer. Rewards and termination still use the true sim contacts.
 4. **Domain randomization:** keep upstream's (`playground/common/randomize.py`):
    - floor friction U(0.5, 1.0)
    - joint friction loss ×U(0.9, 1.1)
@@ -51,7 +51,7 @@ The kinematics are unchanged: the same joints, link lengths, joint axes and refe
    - link masses ×U(0.9, 1.1)
    - torso mass ±0.1 kg
 
-   Recommendation: widen the torso mass to **±0.2 kg** and the CoM jitter to cover ±15 mm in x. Our printed-part masses are CAD estimates until they're weighed, and the converter/board positions may still move by a centimetre. It's your call. Note that `randomize.py` is in the upstream submodule, so patch it from `jero_sim.py` the way the profile is patched, rather than editing the submodule.
+   Recommendation: widen the torso mass to **±0.2 kg** and the CoM jitter to cover ±15 mm in x. Our printed-part masses are CAD estimates until they're weighed, and the converter/board positions may still move by a centimetre. It's your call. Note that `randomize.py` is in the upstream submodule, so patch it from `qroot_sim.py` the way the profile is patched, rather than editing the submodule.
 5. **IMU site:** optional. The sim's `imu` site stays at (−80, 0, 50) mm. The RB3's IMU sits a few centimetres from it:
    - The gyro is unaffected, since it's one rigid body.
    - The accelerometer error from the offset is small at walking rates.
@@ -86,13 +86,13 @@ cd Qroot && training/setup_server.sh       # uv, uv sync in upstream/Open_Duck_P
 ```bash
 cd upstream/Open_Duck_Playground
 uv run python ../../training/qroot_payload.py --check    # regenerates training/payloads/qroot_v2.json, prints mass/CoM (must match §2)
-uv run python ../../training/jero_sim.py --payload-file ../../training/payloads/qroot_v2.json check
+uv run python ../../training/qroot_sim.py --payload-file ../../training/payloads/qroot_v2.json check
 cd ../..
 ```
 
 ### 4.3 Train
 
-`training/train.sh` always goes through `jero_sim.py`, with the STS3235 profile, the `qroot_v2.json` payload and zeroed foot contacts. It writes all of these, plus the payload's sha256, to `run_info.txt`. **Don't call the upstream `runner.py` directly**: that trains the stock robot.
+`training/train.sh` always goes through `qroot_sim.py`, with the STS3235 profile, the `qroot_v2.json` payload and zeroed foot contacts. It writes all of these, plus the payload's sha256, to `run_info.txt`. **Don't call the upstream `runner.py` directly**: that trains the stock robot.
 
 ```bash
 STEPS=50000000 training/train.sh           # smoke run: reward climbs, ONNX files appear
@@ -109,8 +109,8 @@ RESTORE=training/runs/<run>/<ckpt> training/train.sh   # resume
 ```bash
 cd upstream/Open_Duck_Playground
 P=../../training/payloads/qroot_v2.json; O=../../training/runs/<run>/<ckpt>.onnx
-uv run python ../../training/jero_sim.py --payload-file $P gate -o $O                                   # no pushes, 60 s schedule
-for s in $(seq 0 15); do uv run python ../../training/jero_sim.py --payload-file $P gate -o $O --push --push-mag 0.3 --seed $s; done
+uv run python ../../training/qroot_sim.py --payload-file $P gate -o $O                                   # no pushes, 60 s schedule
+for s in $(seq 0 15); do uv run python ../../training/qroot_sim.py --payload-file $P gate -o $O --push --push-mag 0.3 --seed $s; done
 ```
 
 The gate drives a 60 s command schedule:
@@ -126,7 +126,7 @@ It reports a fall when the trunk tilts past 60°.
 - the run with no pushes passes
 - **at least 15 of 16** seeds pass at 0.3 m/s pushes
 - the same holds with the payload's estimated masses ±10 %; make two variant JSONs, or scale in `qroot_payload.py`
-- the gait looks right in `jero_sim.py --payload-file $P view -o $O` (needs a display; Devansh can run the viewer locally)
+- the gait looks right in `qroot_sim.py --payload-file $P view -o $O` (needs a display; Devansh can run the viewer locally)
 
 **Baseline today** (the upstream `BEST_WALK_ONNX_2` policy on the Qroot v2 model):
 - with no pushes, it passes
@@ -161,12 +161,12 @@ Hand back the chosen `.onnx`, its `run_info.txt` and `payload.json`, and the gat
 | File | What |
 |---|---|
 | `training/train.sh` | training entry point (Qroot model by default) |
-| `training/jero_sim.py` | patches upstream: servo profile, payloads, zeroed contacts; `check` / `train` / `view` / `gate` |
+| `training/qroot_sim.py` | patches upstream: servo profile, payloads, zeroed contacts; `check` / `train` / `view` / `gate` |
 | `training/servo_model.py` | STS3215/STS3235 profiles, payload maths |
 | `training/qroot_payload.py` | the mass table: **edit here**, regenerate the JSON |
 | `training/payloads/qroot_v2.json` | the generated payload used by `train.sh` |
 | `training/setup_server.sh`, `training/deploy_policy.sh` | server setup, robot deploy |
-| `upstream/Open_Duck_Playground` | upstream training code (submodule; don't edit, patch from `jero_sim.py`) |
+| `upstream/Open_Duck_Playground` | upstream training code (submodule; don't edit, patch from `qroot_sim.py`) |
 | `upstream/Open_Duck_Mini/BEST_WALK_ONNX_2.onnx` | current upstream policy (baseline) |
 | `cad_parts/Design/` | the printed parts; `cad_parts/README.md` has the layout |
 | `cad/rb3_realsense/results/second_battery_2026-12-01/` | the battery-layout gate study (why one pack front, one back); on the design machine only, not in git |

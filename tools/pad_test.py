@@ -31,7 +31,7 @@ def main() -> int:
 
     runtime = next((r for r in RUNTIME if (r / "mini_bdx_runtime").is_dir()), None)
     if runtime is None:
-        sys.exit("Open_Duck_Mini_Runtime not found")
+        sys.exit("upstream runtime (Open_Duck_Mini_Runtime) not found")
     sys.path.insert(0, str(runtime / "mini_bdx_runtime"))
     sys.path.insert(0, str(REPO / "robot"))
     import pads

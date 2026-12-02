@@ -7,8 +7,8 @@ the joints are assumed to follow the targets perfectly. The two foot-contact inp
 default, as the walk sends them on Qroot (no foot switches; the retrained policy expects that);
 ``--feet ground`` feeds [1, 1] as an upstream robot with switches would while standing.
 
-    source ~/.virtualenvs/open-duck-mini-runtime/bin/activate
-    python ~/Qroot/tools/policy_dryrun.py                      # the IMU in ~/.config/jero/imu.json (RB3 onboard: "qsh")
+    source ~/.virtualenvs/qroot-runtime/bin/activate      # RB3 (robot/setup_rb3.sh); the Pi image: open-duck-mini-runtime
+    python ~/Qroot/tools/policy_dryrun.py                      # the IMU in ~/.config/qroot/imu.json (RB3 onboard: "qsh")
     python ~/Qroot/tools/policy_dryrun.py --imu none           # no IMU wired: robot "upright and still"
     python ~/Qroot/tools/policy_dryrun.py --vx 0.1 --seconds 30
 
@@ -26,9 +26,9 @@ import numpy as np
 
 HOME = Path.home()
 REPO = Path(__file__).resolve().parents[1]
-RUNTIMES = [HOME / "Open_Duck_Mini_Runtime", REPO / "upstream" / "Open_Duck_Mini_Runtime"]  # Pi image, submodule
+RUNTIMES = [HOME / "Open_Duck_Mini_Runtime", REPO / "upstream" / "Open_Duck_Mini_Runtime"]  # runtime clone (setup_rb3.sh / Pi image), submodule
 POLICIES = [  # same order as robot/qroot_walk.py: the deployed policy first
-    HOME / "jero_policy.onnx",
+    HOME / "qroot_policy.onnx",
     HOME / "BEST_WALK_ONNX_2.onnx",
     REPO / "upstream" / "Open_Duck_Mini" / "BEST_WALK_ONNX_2.onnx",
 ]
@@ -79,7 +79,7 @@ def main() -> int:
 
     runtime = next((r for r in RUNTIMES if (r / "scripts" / "polynomial_coefficients.pkl").is_file()), None)
     if runtime is None:
-        sys.exit("Open_Duck_Mini_Runtime not found (expected ~/Open_Duck_Mini_Runtime on the Duck image)")
+        sys.exit("upstream runtime not found (expected ~/Open_Duck_Mini_Runtime or the upstream/ submodule)")
     sys.path.append(str(runtime / "mini_bdx_runtime"))  # no-op on the Pi, where the package is installed
     from mini_bdx_runtime.onnx_infer import OnnxInfer
     from mini_bdx_runtime.poly_reference_motion import PolyReferenceMotion

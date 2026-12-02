@@ -2,12 +2,12 @@
 # RealSense + dashboard environment on the RB3 Gen 2 (Ubuntu aarch64), separate from the walk's:
 #   ~/Qroot/robot/setup_vision.sh
 # Installs Intel's pyrealsense2 wheel (aarch64, no librealsense build needed), OpenCV and numpy into
-# ~/.virtualenvs/jero-vision, and the RealSense udev rules (camera usable without sudo).
-# Then: ~/.virtualenvs/jero-vision/bin/python ~/Qroot/brain/eyes.py   ->  http://<robot>:8080
+# ~/.virtualenvs/qroot-vision, and the RealSense udev rules (camera usable without sudo).
+# Then: ~/.virtualenvs/qroot-vision/bin/python ~/Qroot/brain/eyes.py   ->  http://<robot>:8080
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-VENV="${VISION_VENV:-$HOME/.virtualenvs/jero-vision}"
+VENV="${VISION_VENV:-$HOME/.virtualenvs/qroot-vision}"
 RS_VERSION="${RS_VERSION:-2.58.4}"
 
 step() { printf '\n==> %s\n' "$*"; }
@@ -49,4 +49,7 @@ for d in devs:
 print(f"{len(devs)} RealSense camera(s)" + ("" if devs else ": plug it into a USB 3 port (blue)"))
 EOF
 
+if [ -d "$HOME/.virtualenvs/jero-vision" ] && [ "$VENV" != "$HOME/.virtualenvs/jero-vision" ]; then
+  echo "note: ~/.virtualenvs/jero-vision (the old name) is no longer used: rm -rf ~/.virtualenvs/jero-vision"
+fi
 step "Done. Dashboard: $VENV/bin/python $REPO/brain/eyes.py   ->  http://$(hostname -I | awk '{print $1}'):8080"

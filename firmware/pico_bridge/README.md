@@ -41,7 +41,7 @@ pio run                     # -> .pio/build/pico/firmware.uf2
 **From the Pi, nothing unplugged** (walk stopped):
 
 ```powershell
-scp firmware\pico_bridge\.pio\build\pico\firmware.uf2 jero@jero.local:      # on the laptop
+scp firmware\pico_bridge\.pio\build\pico\firmware.uf2 <user>@<robot-ip>:      # on the laptop (<robot-ip>: hostname -I on the robot)
 ```
 ```bash
 ~/Qroot/tools/flash_pico.sh ~/firmware.uf2                                     # on the Pi

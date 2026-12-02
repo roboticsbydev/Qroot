@@ -10,13 +10,13 @@ rs-enumerate-devices -s         # name, serial, USB type: want "3.2" (if libreal
 Quick frame test: the dashboard with the camera (step 4), and watch the fps in its header:
 
 ```bash
-~/.virtualenvs/jero-vision/bin/python ~/Qroot/brain/eyes.py
+~/.virtualenvs/qroot-vision/bin/python ~/Qroot/brain/eyes.py
 ```
 
 No camera at hand? Use a moving test scene to check the page:
 
 ```bash
-~/.virtualenvs/jero-vision/bin/python ~/Qroot/brain/eyes.py --fake
+~/.virtualenvs/qroot-vision/bin/python ~/Qroot/brain/eyes.py --fake
 ```
 
 | Problem | Fix |

@@ -30,7 +30,7 @@ training/train.sh                          # upstream "current win": flat_terrai
 
 ```bash
 training/eval_mujoco.sh training/runs/<run>/<ckpt>.onnx      # needs a display
-training/deploy_policy.sh training/runs/<run>/<ckpt>.onnx bdxv2@jero.local
+training/deploy_policy.sh training/runs/<run>/<ckpt>.onnx <user>@<robot-ip> # <robot-ip>: `hostname -I` on the robot
 ```
 
 A policy only goes on the robot after it walks in MuJoCo, and the first on-robot run is done on the stand.

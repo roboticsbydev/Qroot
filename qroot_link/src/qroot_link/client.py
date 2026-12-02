@@ -19,10 +19,10 @@ PRESS_REPEAT = 2
 class QrootClient:
     """Usage::
 
-        with QrootClient("jero.local", key=load_key("link.key")) as duck:
-            duck.drive(vx=0.1)
+        with QrootClient("<robot-ip>", key=load_key("link.key")) as robot:
+            robot.drive(vx=0.1)
             ...
-            duck.stop()
+            robot.stop()
     """
 
     def __init__(

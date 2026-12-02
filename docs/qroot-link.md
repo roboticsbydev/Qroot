@@ -32,11 +32,11 @@ Frames are at most 1024 B; a typical one is about 200 B.
 ## Rules for senders
 
 - Stream at 10–20 Hz even when nothing changes (`QrootClient` does this for you).
-- Always sign at the venue (`~/.config/jero/link.key`, 32 random bytes as hex, identical on both ends).
+- Always sign at the venue (`~/.config/qroot/link.key`, 32 random bytes as hex, identical on both ends).
 - The pad always overrides the link. Nothing in the link can un-pause or out-prioritise the pad.
 
 ## Known limits
 
 - There's no replay protection across sessions: someone who captured signed frames could replay an old session.
   That's acceptable on a controlled demo network. Use your own router or hotspot anyway.
-- There's no telemetry back-channel yet. The robot's health is only visible in `journalctl -u jero-walk`.
+- There's no telemetry back-channel yet. The robot's health is only visible in `journalctl -u qroot-walk`.

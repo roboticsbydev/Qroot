@@ -1,0 +1,28 @@
+Qroot
+https://github.com/roboticsbydev/Qroot
+
+Qroot builds on, and runs, the Open Duck Mini projects by Antoine Pirrone. They are included as
+unmodified git submodules under upstream/ (and the runtime is cloned to ~/Open_Duck_Mini_Runtime on
+the robot). Qroot runs their runtime on the robot, trains its walking policy with their training
+code, and ships their walking policy.
+
+Open_Duck_Mini
+  https://github.com/apirrone/Open_Duck_Mini (pinned at b23317a485b3cec7d8417f352478778b3475173c)
+  By Antoine Pirrone (github.com/apirrone)
+  Licensed under the Apache License, Version 2.0 (upstream/Open_Duck_Mini/LICENSE).
+  Used: the robot design (printed parts, BOM, leg and neck mechanics) and the walking policy
+  BEST_WALK_ONNX_2.onnx, which Qroot downloads and runs unmodified.
+
+Open_Duck_Mini_Runtime
+  https://github.com/apirrone/Open_Duck_Mini_Runtime (pinned at 376de65435c93486347cd601a31aa96951799896)
+  By Antoine Pirrone (github.com/apirrone)
+  No licence file in the repository at the pinned commit or on its default branch.
+  Used: the walk loop and drivers (mini_bdx_runtime, scripts/v2_rl_walk_mujoco.py) that
+  robot/qroot_walk.py runs on the robot.
+
+Open_Duck_Playground
+  https://github.com/apirrone/Open_Duck_Playground (pinned at b9be205ac64488c23504ca42e5ec790337adeec3)
+  By Antoine Pirrone (github.com/apirrone)
+  No licence file in the repository at the pinned commit or on its default branch.
+  Used: the MuJoCo robot model and the RL training code that training/qroot_sim.py and
+  training/train.sh run.

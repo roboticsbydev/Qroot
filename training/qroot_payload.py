@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the payload file that turns the stock Open Duck Mini v2 model into Qroot (RB3 Gen 2 build).
+"""Build the payload file that turns the stock upstream model into Qroot (RB3 Gen 2 build).
 
     python training/qroot_payload.py                # writes training/payloads/qroot_v2.json, prints the summary
     python training/qroot_payload.py --check        # also prints total mass / trunk and head CoM after the change
@@ -8,7 +8,7 @@ Every row is a signed mass change at an absolute position in the TRUNK FRAME, mm
 (x forward, y left, z up; the CAD assembly frame of cad_parts/03_qroot_custom/curvy_trunk and d455_head).
 Upstream STLs (cad_parts/01_printed_parts_upstream) sit at trunk frame = (x - 19, y, z + 64.8).
 The script converts each row to servo_model.Payload (offset from the body's CoM *before* any payload,
-as jero_sim.py expects) by loading the patched model, so the numbers stay right if the profile changes.
+as qroot_sim.py expects) by loading the patched model, so the numbers stay right if the profile changes.
 
 Mass sources: "scale" = user's kitchen scale; "est" = CAD volume, 2 perimeters (0.84 mm) + 15 % infill,
 PLA 1.24 g/cm3 (the slicer method the upstream MJCF masses were made with). Replace "est" rows with scale
@@ -83,18 +83,18 @@ ROWS = [
 def load_model(payloads=()):
     """The patched (sts3235) model; returns (MjModel, MjData, {body: CoM mm in trunk frame})."""
     sys.path.insert(0, str(HERE))
-    import jero_sim
+    import qroot_sim
     import servo_model
 
-    sys.path.insert(0, str(jero_sim.PG))
+    sys.path.insert(0, str(qroot_sim.PG))
     from playground.open_duck_mini_v2 import base
 
     # install() wraps base.get_assets; restore the upstream one so a second call doesn't patch twice
     base.get_assets = _UPSTREAM.setdefault("get_assets", base.get_assets)
-    jero_sim.install(servo_model.STS3235, payloads=payloads)  # cds into upstream/Open_Duck_Playground
+    qroot_sim.install(servo_model.STS3235, payloads=payloads)  # cds into upstream/Open_Duck_Playground
     import mujoco
 
-    m = mujoco.MjModel.from_xml_path(jero_sim.SCENE, base.get_assets())
+    m = mujoco.MjModel.from_xml_path(qroot_sim.SCENE, base.get_assets())
     d = mujoco.MjData(m)
     mujoco.mj_forward(m, d)
     t = m.body(T).id

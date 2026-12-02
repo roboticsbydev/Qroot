@@ -4,7 +4,7 @@ Drop-in for jero-speech's PiperTTS where SpeechService uses it: ``synthesize_to_
 and ``sample_rate``. Any failure (no key, no network, HTTP error, timeout) falls back to the Piper
 engine passed in, so the robot always speaks; event Wi-Fi can't be trusted.
 
-Key and voice come from ~/.config/jero/elevenlabs.env (chmod 600; never put them in a repo):
+Key and voice come from ~/.config/qroot/elevenlabs.env (chmod 600; never put them in a repo):
 
     ELEVENLABS_API_KEY=...
     ELEVENLABS_VOICE_ID=21m00Tcm4TlvDq8ikWAM     # optional; default "Rachel" (premade)
@@ -25,7 +25,7 @@ from pathlib import Path
 
 log = logging.getLogger("qroot.tts.elevenlabs")
 
-ENV_FILE = Path.home() / ".config" / "jero" / "elevenlabs.env"
+ENV_FILE = Path.home() / ".config" / "qroot" / "elevenlabs.env"
 API = "https://api.elevenlabs.io/v1/text-to-speech/{voice_id}?output_format={fmt}"
 DEFAULTS = {
     "ELEVENLABS_VOICE_ID": "21m00Tcm4TlvDq8ikWAM",

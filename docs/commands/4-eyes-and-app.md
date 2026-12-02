@@ -5,7 +5,7 @@ Two programs, each in its own terminal.
 **Terminal A: the dashboard (camera, depth, Commands, Qroot says, Path covered)**
 
 ```bash
-~/.virtualenvs/jero-vision/bin/python ~/Qroot/brain/eyes.py
+~/.virtualenvs/qroot-vision/bin/python ~/Qroot/brain/eyes.py
 ```
 
 Open `http://<rb3-address>:8080` on any laptop or phone on the same Wi-Fi (`hostname -I` gives the
@@ -18,7 +18,7 @@ address). Keys: F fullscreen, Esc closes the photo.
 | `--rotate 180` | camera mounted upside down |
 | `--fps 30` | smoother, more CPU (default 15) |
 
-Photos go to `~/jero-photos/`.
+Photos go to `~/qroot-photos/`.
 
 **Terminal B: the show controller (makes the Commands buttons speak and move)**
 
@@ -39,7 +39,7 @@ Say a line on the dashboard from any terminal:
 Play the cached show lines to check the speaker:
 
 ```bash
-for f in ~/.cache/jero/show-tts/*.wav; do pw-play "$f"; sleep 0.4; done
+for f in ~/.cache/qroot/show-tts/*.wav; do pw-play "$f"; sleep 0.4; done
 ```
 
 Stop either program with Ctrl+C.

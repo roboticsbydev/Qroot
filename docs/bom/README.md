@@ -9,4 +9,4 @@ Ordered?/ETA columns), **Timeline** and **Option comparison**. Prices were check
 - Not in the BOM (already in the lab): 3D printer, Jetson Orin Nano Super, GPU server.
 
 Upstream reference BOM (EUR): see the link in the
-[Open_Duck_Mini README](https://github.com/apirrone/Open_Duck_Mini#bom).
+[upstream README](https://github.com/apirrone/Open_Duck_Mini#bom).

@@ -8,7 +8,7 @@ C++ API), not IIO. Useful for the camera's own orientation (e.g. head pitch for 
 
 The D455's accelerometer and gyro appear as /sys/bus/iio/devices/iio:deviceN with names accel_3d and
 gyro_3d (HID sensor hub). This class has the same ``read_si()`` / ``init()`` / ``whoami`` as
-``imu_mpu6050.Mpu6050``, so ``imu_mpu6050.Imu`` uses it when ~/.config/jero/imu.json says
+``imu_mpu6050.Mpu6050``, so ``imu_mpu6050.Imu`` uses it when ~/.config/qroot/imu.json says
 ``"backend": "iio"`` (tools/imu_check.py --backend iio writes that): mounting axes, gyro bias, tilt
 correction, tools/imu_tilt.py and the walk all work unchanged.
 

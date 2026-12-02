@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Run the upstream Open Duck Mini v2 RL walk with Qroot's controller mux.
+"""Run the upstream RL walk with Qroot's controller mux.
 
 Same policy loop as upstream ``scripts/v2_rl_walk_mujoco.py``; the only change is where
 commands come from: Xbox pad (priority) + Qroot link over Wi-Fi (Jetson / laptop).
 
-    python robot/qroot_walk.py                       # Xbox + link, signed with ~/.config/jero/link.key
+    python robot/qroot_walk.py                       # Xbox + link, signed with ~/.config/qroot/link.key
     python robot/qroot_walk.py --no-xbox             # link only (keep a laptop ready with tools/estop)
-    python robot/qroot_walk.py --imu mpu6050         # IMU from ~/.config/jero/imu.json: RB3 onboard (tools/imu_rb3.py --calibrate) or an MPU6050/GY-521 (tools/imu_check.py)
+    python robot/qroot_walk.py --imu mpu6050         # IMU from ~/.config/qroot/imu.json: RB3 onboard (tools/imu_rb3.py --calibrate) or an MPU6050/GY-521 (tools/imu_check.py)
     python robot/qroot_walk.py --missing-servos 30,31,32,33   # bench: head chain not wired (stand only)
     python robot/qroot_walk.py --pad ps4             # DualShock 4 (auto-detected by name otherwise)
     python robot/qroot_walk.py --board other --imu mpu6050   # RB3 Gen 2 etc. (auto-detected); see docs/rb3gen2.md
@@ -22,26 +22,31 @@ from pathlib import Path
 
 HOME = Path.home()
 REPO = Path(__file__).resolve().parents[1]
-DEFAULT_KEY = HOME / ".config" / "jero" / "link.key"
+DEFAULT_KEY = HOME / ".config" / "qroot" / "link.key"
+
+
+def _env_var(name: str, default: str | None = None) -> str | None:
+    """QROOT_<name> from the environment; the old JERO_<name> still works."""
+    return os.environ.get(f"QROOT_{name}", os.environ.get(f"JERO_{name}", default))
 
 
 def resolve_runtime(explicit: str | None) -> Path:
     candidates = [
         explicit,
-        os.environ.get("JERO_RUNTIME_DIR"),
-        HOME / "Open_Duck_Mini_Runtime",  # pre-built Duck image location
+        _env_var("RUNTIME_DIR"),
+        HOME / "Open_Duck_Mini_Runtime",  # upstream runtime clone (setup_rb3.sh, Pi image)
         REPO / "upstream" / "Open_Duck_Mini_Runtime",  # submodule
     ]
     for c in candidates:
         if c and (Path(c) / "scripts" / "v2_rl_walk_mujoco.py").is_file():
             return Path(c).resolve()
-    sys.exit("Open_Duck_Mini_Runtime not found: pass --runtime-dir or set JERO_RUNTIME_DIR")
+    sys.exit("upstream runtime (Open_Duck_Mini_Runtime) not found: pass --runtime-dir or set QROOT_RUNTIME_DIR")
 
 
 def resolve_policy(explicit: str | None) -> Path:
     candidates = [
         explicit,
-        HOME / "jero_policy.onnx",  # the deployed policy (training/deploy_policy.sh symlink)
+        HOME / "qroot_policy.onnx",  # the deployed policy (training/deploy_policy.sh symlink)
         HOME / "BEST_WALK_ONNX_2.onnx",
         REPO / "upstream" / "Open_Duck_Mini" / "BEST_WALK_ONNX_2.onnx",
     ]
@@ -77,28 +82,29 @@ def parse_args():
     p.add_argument("--serial-port", default="/dev/ttyACM0")
     p.add_argument(
         "--bus",
-        choices=("jero", "rustypot"),
-        default=os.environ.get("JERO_BUS", "jero"),
-        help="servo IO: qroot = robot/feetech_io.py (25 ms timeout), rustypot = upstream (1 s timeout)",
+        choices=("qroot", "jero", "rustypot"),
+        default=_env_var("BUS", "qroot"),
+        help="servo IO: qroot = robot/feetech_io.py (25 ms timeout; jero is the old name), "
+        "rustypot = upstream (1 s timeout)",
     )
     p.add_argument(
         "--imu",
         choices=("bno055", "mpu6050"),
-        default=os.environ.get("JERO_IMU", "bno055"),
-        help="bno055 = upstream driver; mpu6050 = robot/imu_mpu6050.py (env JERO_IMU)",
+        default=_env_var("IMU", "bno055"),
+        help="bno055 = upstream driver; mpu6050 = robot/imu_mpu6050.py (env QROOT_IMU)",
     )
     p.add_argument(
         "--board",
         choices=("auto", "pi", "other"),
-        default=os.environ.get("JERO_BOARD", "auto"),
+        default=_env_var("BOARD", "auto"),
         help="pi = upstream GPIO code; other (RB3 Gen 2, ...) = robot/board_shims.py; auto = detect",
     )
     p.add_argument(
         "--feet",
         choices=("auto", "none", "gpiod", "pi"),
-        default=os.environ.get("JERO_FEET", "auto"),
+        default=_env_var("FEET", "auto"),
         help="foot switches: none (Qroot has none: both read 'not touching'), gpiod, or pi (upstream "
-        "Pi GPIO 22/27); auto = ~/.config/jero/board.json, else none",
+        "Pi GPIO 22/27); auto = ~/.config/qroot/board.json, else none",
     )
     p.add_argument("--feet-chip", default=None, help="gpiod chip, e.g. /dev/gpiochip4")
     p.add_argument("--feet-lines", default=None, help="gpiod line offsets LEFT,RIGHT, e.g. 22,27")
@@ -116,7 +122,7 @@ def parse_args():
     p.add_argument("--no-link", action="store_true", help="disable the Wi-Fi command link")
     p.add_argument(
         "--telemetry",
-        default=os.environ.get("JERO_TELEMETRY", "127.0.0.1:5006"),
+        default=_env_var("TELEMETRY", "127.0.0.1:5006"),
         help="host:port for the dashboard's path card (UDP, 10 Hz); 'none' = off",
     )
     p.add_argument("--link-port", type=int, default=5005)
@@ -174,7 +180,7 @@ def main():
     if args.imu == "mpu6050":
         install_mpu6050(log)
 
-    if args.bus == "jero":
+    if args.bus in ("qroot", "jero"):
         import feetech_io
 
         feetech_io.install()  # short timeout: a lost reply skips one step instead of freezing 1 s

@@ -1,4 +1,4 @@
-"""Servo profiles for the MuJoCo model: STS3215 (upstream, 7.4 V) or STS3235 (Jero, 12 V / 3S).
+"""Servo profiles for the MuJoCo model: STS3215 (upstream, 7.4 V) or STS3235 (Qroot, 12 V / 3S).
 
 Upstream's servo class in ``open_duck_mini_v2*.xml`` was identified on a real 7.4 V STS3215.
 We don't have a test rig for the STS3235 yet, so its values are that identified model scaled by
